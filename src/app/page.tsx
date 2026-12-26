@@ -38,19 +38,11 @@ async function PortfolioHome() {
           {skills.length === 0 ? (
             <p className="text-body-sm text-muted">No skills yet.</p>
           ) : (
-            <div className="flex flex-col gap-8 tablet:gap-10">
-              {skills.map((group) => (
-                // per kategori: muncul saat di-scroll, kotak skill menyusul satu per satu (.skill-pop)
-                <div key={group.category.id} data-reveal="">
-                  <h3 className="text-title">{group.category.name}</h3>
-                  <ul className="mt-3 flex flex-wrap gap-3 tablet:gap-4">
-                    {group.items.map((skill, i) => (
-                      <SkillTile key={skill.id} skill={skill} index={i} />
-                    ))}
-                  </ul>
-                </div>
+            <ul className="flex flex-wrap gap-3 tablet:gap-4" data-reveal="">
+              {skills.map((skill, i) => (
+                <SkillTile key={skill.id} skill={skill} index={i} />
               ))}
-            </div>
+            </ul>
           )}
         </Section>
 

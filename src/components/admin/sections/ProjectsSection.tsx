@@ -13,7 +13,7 @@ import { ProjectIntroForm, QueryState, useProfile } from "./profile";
 /** #project: Section intro + daftar (thumbnail, judul, deskripsi, chip Draft) → Save changes. */
 export function ProjectsSection() {
   const profile = useProfile();
-  const projects = useQuery({ queryKey: keys.projects, queryFn: api.projects.list });
+  const projects = useQuery({ queryKey: keys.projects, queryFn: () => api.projects.list() });
   const { run, reorder } = useAdminActions();
   const { ask, dialog } = useDeleteFlow();
   const [panel, setPanel] = useState<{ project: Project | null } | null>(null);

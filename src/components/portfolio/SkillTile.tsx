@@ -1,9 +1,9 @@
 import { ApiImage } from "@/components/ui/ApiImage";
 import { Skeleton } from "@/components/ui/Skeleton";
-import type { PublicSkillGroup } from "@/lib/api/types";
+import type { PublicSkill } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
-type Skill = PublicSkillGroup["items"][number];
+type Skill = PublicSkill;
 
 const tileBase =
   "flex w-[101px] flex-col items-center justify-center gap-2 rounded-md border border-subtle bg-section px-2 py-4 tablet:w-[124px] desktop:w-[174px]";

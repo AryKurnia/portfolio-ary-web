@@ -36,7 +36,8 @@ export interface paths {
                         "application/json": {
                             data: {
                                 profile: components["schemas"]["PublicProfile"];
-                                skills: components["schemas"]["PublicSkillGroup"][];
+                                /** @description Daftar skill terbit datar, urut sort_order. */
+                                skills: components["schemas"]["PublicSkill"][];
                                 projects: {
                                     items: components["schemas"]["PublicProject"][];
                                     total: number;
@@ -115,6 +116,8 @@ export interface paths {
                 query?: {
                     page?: components["parameters"]["PageParam"];
                     limit?: number;
+                    /** @description Filter jenis project (`open-source` hanya project dengan `repo_url`). */
+                    type?: "all" | "open-source";
                 };
                 header?: never;
                 path?: never;
@@ -206,8 +209,8 @@ export interface paths {
             cookie?: never;
         };
         /**
-         * Skill terbit dikelompokkan per kategori
-         * @description Urut kategori → skill. Kategori tanpa skill terbit tidak ditampilkan.
+         * Daftar skill terbit (datar, urut sort_order)
+         * @description Skill campuran (teknis & non-teknis), urut sort_order. Label kategori hanya untuk internal admin.
          */
         get: {
             parameters: {
@@ -218,7 +221,7 @@ export interface paths {
             };
             requestBody?: never;
             responses: {
-                /** @description Skill per kategori */
+                /** @description Daftar skill terbit */
                 200: {
                     headers: {
                         ETag: components["headers"]["ETag"];
@@ -227,7 +230,7 @@ export interface paths {
                     };
                     content: {
                         "application/json": {
-                            data: components["schemas"]["PublicSkillGroup"][];
+                            data: components["schemas"]["PublicSkill"][];
                         };
                     };
                 };
@@ -360,6 +363,115 @@ export interface paths {
                         };
                     };
                 };
+            };
+        };
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/analytics/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Catat event pengunjung anonim (cookieless & non-PII)
+         * @description Analitik pihak pertama **100% cookieless dan non-PII**:
+         *     - Pengunjung unik dihitung dari **daily salted hash** yang direset tiap hari UTC.
+         *     - `Referer` hanya diambil **hostname**-nya (query string & path dibuang).
+         *     - `User-Agent` hanya diagregasi menjadi kategori perangkat & browser umum.
+         *     - Lokasi hanya diresolusi ke tingkat **negara** (header Cloudflare / fallback GeoIP).
+         *     - Tidak ada cookie, alamat IP mentah, maupun PII yang disimpan.
+         */
+        post: {
+            parameters: {
+                query?: never;
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody: {
+                content: {
+                    "application/json": components["schemas"]["AnalyticsEventInput"];
+                };
+            };
+            responses: {
+                /** @description Event diterima untuk agregasi */
+                202: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: {
+                                /** @constant */
+                                accepted: true;
+                            };
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                /** @description Terlalu banyak event dari sumber yang sama */
+                429: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": components["schemas"]["Error"];
+                    };
+                };
+            };
+        };
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/admin/analytics": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Ringkasan statistik pengunjung cookieless untuk Admin Dashboard
+         * @description Mengembalikan KPI agregat, tren harian, referrer, klik project, perangkat/browser, dan negara.
+         */
+        get: {
+            parameters: {
+                query?: {
+                    /** @description Jendela waktu analitik */
+                    range?: "7d" | "30d" | "90d" | "all";
+                };
+                header?: never;
+                path?: never;
+                cookie?: never;
+            };
+            requestBody?: never;
+            responses: {
+                /** @description Ringkasan analitik pengunjung */
+                200: {
+                    headers: {
+                        [name: string]: unknown;
+                    };
+                    content: {
+                        "application/json": {
+                            data: components["schemas"]["AnalyticsSummary"];
+                        };
+                    };
+                };
+                400: components["responses"]["ValidationError"];
+                401: components["responses"]["Unauthorized"];
             };
         };
         put?: never;
@@ -633,7 +745,7 @@ export interface paths {
         };
         /**
          * Daftar skill (termasuk yang belum terbit)
-         * @description Urut kategori (sort_order) → skill (sort_order).
+         * @description Urut sort_order.
          */
         get: {
             parameters: {
@@ -663,8 +775,8 @@ export interface paths {
         };
         put?: never;
         /**
-         * Tambah skill (ditaruh paling akhir di kategorinya)
-         * @description Skill terbit wajib punya `logo_id` hasil upload `kind=skill_logo`. Nama unik per kategori (409).
+         * Tambah skill (ditaruh paling akhir sesuai sort_order)
+         * @description `category_id` (label internal) dan `logo_id` (hasil upload `kind=skill_logo`) bersifat opsional, termasuk saat `is_published=true`. Nama unik secara global (409).
          */
         post: {
             parameters: {
@@ -705,8 +817,8 @@ export interface paths {
         options?: never;
         head?: never;
         /**
-         * Simpan urutan skill di dalam satu kategori
-         * @description `ids` harus memuat semua skill kategori itu tepat satu kali.
+         * Simpan urutan skill hasil drag & drop
+         * @description `ids` harus memuat semua skill tepat satu kali.
          */
         patch: {
             parameters: {
@@ -717,10 +829,7 @@ export interface paths {
             };
             requestBody: {
                 content: {
-                    "application/json": {
-                        category_id: number;
-                        ids: number[];
-                    };
+                    "application/json": components["schemas"]["ReorderInput"];
                 };
             };
             responses: {
@@ -733,7 +842,6 @@ export interface paths {
                 };
                 400: components["responses"]["ValidationError"];
                 401: components["responses"]["Unauthorized"];
-                404: components["responses"]["NotFound"];
             };
         };
         trace?: never;
@@ -799,10 +907,7 @@ export interface paths {
         };
         options?: never;
         head?: never;
-        /**
-         * Ubah sebagian skill
-         * @description Pindah kategori menaruh skill di urutan terakhir kategori baru.
-         */
+        /** Ubah sebagian skill */
         patch: {
             parameters: {
                 query?: never;
@@ -1708,6 +1813,8 @@ export interface paths {
                 query?: {
                     page?: components["parameters"]["PageParam"];
                     limit?: number;
+                    /** @description Filter jenis project (`open-source` hanya project dengan `repo_url`). */
+                    type?: "all" | "open-source";
                 };
                 header?: never;
                 path?: never;
@@ -2046,6 +2153,10 @@ export interface components {
             greeting: string;
             /** @example a Web and Back-End developer */
             tagline: string;
+            /** @example Web & Back-End */
+            role_badge: string | null;
+            /** @example Makassar, ID */
+            location: string | null;
             about: string;
             project_intro: string | null;
             /** Format: email */
@@ -2057,6 +2168,10 @@ export interface components {
         ProfileUpdateInput: {
             greeting?: string;
             tagline?: string;
+            /** @example Web & Back-End */
+            role_badge?: string | null;
+            /** @example Makassar, ID */
+            location?: string | null;
             about?: string;
             project_intro?: string | null;
             /** Format: email */
@@ -2148,15 +2263,46 @@ export interface components {
         SkillCategoryInput: {
             name: string;
         };
+        /** @enum {string} */
+        ProjectTeam: "solo" | "team";
+        ProjectRepoInfo: {
+            /** @example TypeScript */
+            language: string | null;
+            /** @example 12 */
+            stars: number;
+            /** @example MIT */
+            license: string | null;
+            archived: boolean;
+            /** Format: date-time */
+            synced_at: string;
+        };
         Project: {
             id: number;
             /** @example FitAI Coach */
             title: string;
             description: string;
+            /** @description Thumbnail utama (gambar pertama galeri) */
             image_id: number | null;
             image: components["schemas"]["NullableImage"];
+            /** @description Galeri gambar terurut; gambar pertama dipakai sebagai cover kartu. */
+            images: components["schemas"]["Image"][];
+            /** @example Full-stack */
+            role: string | null;
+            team: components["schemas"]["ProjectTeam"] | null;
+            /**
+             * @description Daftar teknologi bebas (bisa dari skill maupun input kustom).
+             * @example [
+             *       "Next.js",
+             *       "TypeScript",
+             *       "MariaDB"
+             *     ]
+             */
+            tech_stack: string[];
             /** Format: uri */
             link_url: string | null;
+            /** Format: uri */
+            repo_url: string | null;
+            repo: components["schemas"]["ProjectRepoInfo"] | null;
             show_button: boolean;
             is_published: boolean;
             sort_order: number;
@@ -2168,13 +2314,25 @@ export interface components {
         ProjectFields: {
             title?: string;
             description?: string;
-            /** @description id hasil upload kind=project_image */
+            /** @description id hasil upload kind=project_image (cover) */
             image_id?: number | null;
+            /** @description Urutan id hasil upload kind=project_image untuk galeri; indeks 0 menjadi cover kartu. */
+            image_ids?: number[];
+            /** @example Full-stack */
+            role?: string | null;
+            team?: components["schemas"]["ProjectTeam"] | null;
+            /** @description Daftar teknologi bebas (skill yang ada maupun teknologi kustom). */
+            tech_stack?: string[];
             /**
              * Format: uri
              * @description Hanya https
              */
             link_url?: string | null;
+            /**
+             * Format: uri
+             * @description URL repositori GitHub publik (hanya https)
+             */
+            repo_url?: string | null;
             /** @description true mensyaratkan link_url */
             show_button?: boolean;
             /** @description true mensyaratkan image_id */
@@ -2185,6 +2343,8 @@ export interface components {
         PublicProfile: {
             greeting: string;
             tagline: string;
+            role_badge: string | null;
+            location: string | null;
             about: string;
             project_intro: string | null;
             /** Format: email */
@@ -2196,8 +2356,15 @@ export interface components {
             title: string;
             description: string;
             image: components["schemas"]["NullableImage"];
+            images: components["schemas"]["Image"][];
+            role: string | null;
+            team: components["schemas"]["ProjectTeam"] | null;
+            tech_stack: string[];
             /** Format: uri */
             link_url: string | null;
+            /** Format: uri */
+            repo_url: string | null;
+            repo: components["schemas"]["ProjectRepoInfo"] | null;
             show_button: boolean;
         };
         PublicPosition: {
@@ -2265,7 +2432,8 @@ export interface components {
         NullableImage: components["schemas"]["Image"] | null;
         Skill: {
             id: number;
-            category_id: number;
+            /** @description Label internal admin (opsional, tidak ditampilkan di halaman publik). */
+            category_id: number | null;
             /** @example Node.js */
             name: string;
             logo_id: number | null;
@@ -2278,29 +2446,24 @@ export interface components {
             updated_at: string;
         };
         SkillFields: {
-            category_id?: number;
+            /** @description Label internal admin (opsional). */
+            category_id?: number | null;
             name?: string;
-            /** @description id hasil upload kind=skill_logo */
+            /** @description id hasil upload kind=skill_logo (opsional) */
             logo_id?: number | null;
             /**
-             * @description true mensyaratkan logo_id
+             * @description Skill boleh terbit tanpa logo.
              * @default true
              */
             is_published: boolean;
         };
         SkillCreateInput: components["schemas"]["SkillFields"] & Record<string, never>;
         SkillUpdateInput: components["schemas"]["SkillFields"] & Record<string, never>;
-        PublicSkillGroup: {
-            category: {
-                id: number;
-                /** @example Backend */
-                name: string;
-            };
-            items: {
-                id: number;
-                name: string;
-                logo: components["schemas"]["NullableImage"];
-            }[];
+        PublicSkill: {
+            id: number;
+            /** @example Node.js */
+            name: string;
+            logo: components["schemas"]["NullableImage"];
         };
         /** @enum {string} */
         SocialPlatform: "github" | "facebook" | "instagram" | "linkedin" | "discord" | "x" | "other";
@@ -2395,6 +2558,120 @@ export interface components {
             /** Format: uri */
             credential_url: string | null;
             file: components["schemas"]["PublicCertificateFile"] | null;
+        };
+        AnalyticsEventInput: {
+            /** @enum {string} */
+            type: "page_view" | "project_visit" | "project_source" | "project_archive" | "contact_email" | "contact_social";
+            /** @example / */
+            path: string;
+            project_id?: number | null;
+            /** @example github */
+            target?: string | null;
+            referrer?: string | null;
+        };
+        AnalyticsSummary: {
+            /** @enum {string} */
+            range: "7d" | "30d" | "90d" | "all";
+            kpis: {
+                unique_visitors: {
+                    /** @example 1284 */
+                    value: number;
+                    /** @example 14.2 */
+                    delta_pct: number;
+                };
+                page_views: {
+                    /** @example 3940 */
+                    value: number;
+                    /** @example 18.6 */
+                    delta_pct: number;
+                    /** @example 3.1 */
+                    per_visitor: number;
+                };
+                project_clicks: {
+                    /** @example 612 */
+                    value: number;
+                    /** @example 9.4 */
+                    delta_pct: number;
+                    split: {
+                        /** @example 388 */
+                        visit: number;
+                        /** @example 188 */
+                        source: number;
+                        /** @example 36 */
+                        archive: number;
+                    };
+                };
+                contact_clicks: {
+                    /** @example 89 */
+                    value: number;
+                    /** @example 6 */
+                    delta_pct: number;
+                    split: {
+                        email: number;
+                        social: number;
+                    };
+                };
+            };
+            daily_visitors: {
+                peak: {
+                    /**
+                     * Format: date
+                     * @example 2026-12-18
+                     */
+                    date: string;
+                    /** @example 78 */
+                    visitors: number;
+                } | null;
+                /** @example 43 */
+                avg_per_day: number;
+                series: {
+                    /** Format: date */
+                    date: string;
+                    visitors: number;
+                    page_views: number;
+                }[];
+            };
+            top_referrers: {
+                /** @example github.com */
+                source: string;
+                /** @example 346 */
+                visitors: number;
+                /** @example 27 */
+                share_pct: number;
+            }[];
+            top_projects: {
+                project_id: number | null;
+                /** @example Personal Portfolio */
+                label: string;
+                /** @example 264 */
+                clicks: number;
+                /** @example 43 */
+                share_pct: number;
+            }[];
+            devices: {
+                /** @enum {string} */
+                device: "desktop" | "mobile" | "tablet";
+                /** @example 822 */
+                visitors: number;
+                /** @example 64 */
+                share_pct: number;
+            }[];
+            browsers: {
+                /** @example Chrome */
+                browser: string;
+                /** @example 58 */
+                share_pct: number;
+            }[];
+            top_countries: {
+                /** @example ID */
+                country_code: string;
+                /** @example Indonesia */
+                country_name: string;
+                /** @example 950 */
+                visitors: number;
+                /** @example 74 */
+                share_pct: number;
+            }[];
         };
         PaginationMeta: {
             /** @example 1 */

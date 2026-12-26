@@ -26,9 +26,9 @@ const img = (n: number): Image => ({
 });
 
 const projects: PublicProject[] = [
-  { id: 1, title: "Nature Music App", description: "Elevate your fitness journey with AI🚀, Personalized workouts, real-time feedback, and more!", image: img(1), link_url: "https://example.com", show_button: true },
-  { id: 2, title: "FitAI Coach", description: "Elevate your fitness journey with AI🚀, Personalized workouts, real-time feedback, and more!", image: img(2), link_url: "https://example.com", show_button: true },
-  { id: 3, title: "Personal Portfolio", description: "I can create UI mockups for you as well as websites, mobile apps, POS, dashboards and more.", image: img(3), link_url: null, show_button: false },
+  { id: 1, title: "Nature Music App", description: "Elevate your fitness journey with AI🚀, Personalized workouts, real-time feedback, and more!", image: img(1), images: [img(1)], role: null, team: null, tech_stack: [], link_url: "https://example.com", repo_url: null, repo: null, show_button: true },
+  { id: 2, title: "FitAI Coach", description: "Elevate your fitness journey with AI🚀, Personalized workouts, real-time feedback, and more!", image: img(2), images: [img(2)], role: null, team: null, tech_stack: [], link_url: "https://example.com", repo_url: null, repo: null, show_button: true },
+  { id: 3, title: "Personal Portfolio", description: "I can create UI mockups for you as well as websites, mobile apps, POS, dashboards and more.", image: img(3), images: [img(3)], role: null, team: null, tech_stack: [], link_url: null, repo_url: null, repo: null, show_button: false },
 ];
 
 const group: PublicOrganization = {

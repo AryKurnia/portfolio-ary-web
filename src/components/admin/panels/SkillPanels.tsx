@@ -28,7 +28,7 @@ export function SkillPanel({
   const { register, control, handleSubmit, setError, formState } = useForm<SkillValues>({
     defaultValues: {
       name: skill?.name ?? "",
-      category_id: String(skill?.category_id ?? categories[0]?.id ?? ""),
+      category_id: skill?.category_id != null ? String(skill.category_id) : "",
       logo: skill?.logo ?? null,
       is_published: skill?.is_published ?? true,
     },
@@ -38,7 +38,7 @@ export function SkillPanel({
   const submit = handleSubmit(async (v) => {
     const full: SkillInput = {
       name: v.name.trim(),
-      category_id: Number(v.category_id),
+      category_id: v.category_id ? Number(v.category_id) : null,
       logo_id: v.logo?.id ?? null,
       is_published: v.is_published,
     };
@@ -70,9 +70,9 @@ export function SkillPanel({
       <SelectField
         label="Category"
         error={errors.category_id?.message}
-        hint={categories.length === 0 ? "Add a category first." : undefined}
-        {...register("category_id", { required: REQUIRED })}
+        {...register("category_id")}
       >
+        <option value="">None</option>
         {categories.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}

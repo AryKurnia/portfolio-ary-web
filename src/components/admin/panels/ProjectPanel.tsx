@@ -46,7 +46,11 @@ export function ProjectPanel({ project, onClose }: { project: Project | null; on
       title: v.title.trim(),
       description: v.description.trim(),
       image_id: v.image?.id ?? null,
+      role: project?.role ?? null,
+      team: project?.team ?? null,
+      tech_stack: project?.tech_stack ?? [],
       link_url: v.link_url.trim() || null,
+      repo_url: project?.repo_url ?? null,
       show_button: v.link_url.trim() ? v.show_button : false,
       is_published: v.is_published,
     };
