@@ -319,6 +319,75 @@ html::-webkit-scrollbar-thumb:active {
   to { stroke-dashoffset: 0; }
 }
 
+/* Animasi masuk, sorot radial bernapas, dan aksen melayang pada kartu terminal Hero (Hero.tsx). */
+.hero-card-in {
+  animation: hero-card-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+.hero-photo-in {
+  animation: hero-photo-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+.hero-glow {
+  animation: hero-glow 6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+.hero-float-a {
+  will-change: transform, opacity;
+  animation:
+    hero-accent-in 0.6s ease-out var(--accent-delay, 320ms) both,
+    hero-float-a 6s ease-in-out var(--accent-delay, 320ms) infinite;
+}
+.hero-float-b {
+  will-change: transform, opacity;
+  animation:
+    hero-accent-in 0.6s ease-out var(--accent-delay, 360ms) both,
+    hero-float-b 7s ease-in-out var(--accent-delay, 360ms) infinite;
+}
+.hero-float-c {
+  will-change: transform, opacity;
+  animation:
+    hero-accent-in 0.6s ease-out var(--accent-delay, 400ms) both,
+    hero-float-c 5.5s ease-in-out var(--accent-delay, 400ms) infinite;
+}
+.hero-float-wave {
+  will-change: transform, opacity;
+  animation:
+    hero-accent-in 0.6s ease-out var(--accent-delay, 440ms) both,
+    hero-float-wave 7.5s ease-in-out var(--accent-delay, 440ms) infinite;
+}
+
+@keyframes hero-card-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes hero-photo-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes hero-accent-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes hero-float-a {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -6px, 0); }
+}
+@keyframes hero-float-b {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(0, 5px, 0) rotate(3deg); }
+}
+@keyframes hero-float-c {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(2px, -5px, 0) rotate(-4deg); }
+}
+@keyframes hero-float-wave {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(5px, -3px, 0); }
+}
+@keyframes hero-glow {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
+}
+
 /* #experience — "timeline tumbuh" (Timeline.tsx). Berjalan saat blok konten muncul di-scroll;
    blok yang sudah terlihat saat halaman dimuat tetap statis. Per organisasi (--tl-i, maks 4
    langkah agar daftar panjang tidak lambat): titik muncul → isi bergeser masuk → garis memanjang
