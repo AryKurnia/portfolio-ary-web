@@ -2,7 +2,15 @@
 
 import { adminFetch, adminJson } from "./admin";
 import { toApiError } from "./errors";
-import type { Schemas } from "./types";
+import type {
+  AnalyticsRange,
+  AnalyticsSummary,
+  ProjectRepoInfo,
+  ProjectTeam,
+  Schemas,
+} from "./types";
+
+export type { AnalyticsRange, AnalyticsSummary, ProjectRepoInfo, ProjectTeam };
 
 /** Resource admin (data lengkap termasuk draf). Semua PATCH parsial: hanya field yang berubah. */
 export type AdminProfile = Schemas["Profile"];
@@ -24,12 +32,22 @@ export type UploadKind = "project_image" | "skill_logo" | "profile_photo" | "cer
  * Input tulis. Tipe hasil generator untuk `allOf` + `minProperties` terlalu ketat untuk dipakai,
  * jadi ditulis ulang sesuai openapi.yaml (PATCH = Partial).
  */
-export type SkillInput = { category_id: number; name: string; logo_id: number | null; is_published: boolean };
+export type SkillInput = {
+  category_id: number | null;
+  name: string;
+  logo_id: number | null;
+  is_published: boolean;
+};
 export type ProjectInput = {
   title: string;
   description: string;
   image_id: number | null;
+  image_ids?: number[];
+  role: string | null;
+  team: ProjectTeam | null;
+  tech_stack: string[];
   link_url: string | null;
+  repo_url: string | null;
   show_button: boolean;
   is_published: boolean;
 };
@@ -67,6 +85,7 @@ export const keys = {
   organizations: ["admin", "organizations"] as const,
   socialLinks: ["admin", "social-links"] as const,
   certificates: ["admin", "certificates"] as const,
+  analytics: (range: AnalyticsRange) => ["admin", "analytics", range] as const,
 };
 
 export const api = {
@@ -94,17 +113,18 @@ export const api = {
     update: (id: number, input: Partial<SkillInput>) =>
       data(adminJson<{ data: Skill }>(`/admin/skills/${id}`, { method: "PATCH", ...json(input) })),
     remove: (id: number) => adminJson<void>(`/admin/skills/${id}`, { method: "DELETE" }),
-    reorder: (category_id: number, ids: number[]) =>
-      adminJson<void>("/admin/skills/reorder", { method: "PATCH", ...json({ category_id, ids }) }),
+    reorder: (ids: number[]) =>
+      adminJson<void>("/admin/skills/reorder", { method: "PATCH", ...json({ ids }) }),
   },
 
   projects: {
     /** Semua project (limit maks 50 per halaman) — reorder butuh daftar lengkap. */
-    async list(): Promise<Project[]> {
+    async list(type: "all" | "open-source" = "all"): Promise<Project[]> {
       const all: Project[] = [];
+      const filter = type === "open-source" ? "&type=open-source" : "";
       for (let page = 1; ; page++) {
         const res = await adminJson<{ data: Project[]; meta: Schemas["PaginationMeta"] }>(
-          `/admin/projects?page=${page}&limit=50`,
+          `/admin/projects?page=${page}&limit=50${filter}`,
         );
         all.push(...res.data);
         if (all.length >= res.meta.total || res.data.length === 0) return all;
@@ -155,6 +175,11 @@ export const api = {
     remove: (id: number) => adminJson<void>(`/admin/certificates/${id}`, { method: "DELETE" }),
     reorder: (ids: number[]) =>
       adminJson<void>("/admin/certificates/reorder", { method: "PATCH", ...json({ ids }) }),
+  },
+
+  analytics: {
+    get: (range: AnalyticsRange = "30d") =>
+      data(adminJson<{ data: AnalyticsSummary }>(`/admin/analytics?range=${range}`)),
   },
 
   /** Upload langkah 1: `POST /admin/uploads?kind=…` (multipart, field `file`). */

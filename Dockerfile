@@ -15,11 +15,15 @@ COPY --from=deps /app/node_modules ./node_modules
 COPY . .
 # Alamat API untuk browser: TERTANAM di bundle saat build (ganti → build ulang).
 ARG NEXT_PUBLIC_API_URL
-# Alamat API untuk server Next. Halaman utama dirender saat build, jadi API harus
-# bisa dijangkau dari proses build (compose memakai `network: host`).
+# Alamat API opsional untuk server Next saat build (SSR/ISR ditunda ke request-time sehingga build aman offline).
 ARG API_INTERNAL_URL
+# URL kanonis situs & kode verifikasi Google Search Console (opsional, tertanam saat build untuk SEO/sitemap/OG).
+ARG NEXT_PUBLIC_SITE_URL
+ARG NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION
 ENV NEXT_PUBLIC_API_URL=$NEXT_PUBLIC_API_URL \
     API_INTERNAL_URL=$API_INTERNAL_URL \
+    NEXT_PUBLIC_SITE_URL=$NEXT_PUBLIC_SITE_URL \
+    NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION=$NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION \
     NEXT_TELEMETRY_DISABLED=1
 RUN test -n "$NEXT_PUBLIC_API_URL" || (echo "NEXT_PUBLIC_API_URL wajib diisi" && exit 1)
 RUN npm run build

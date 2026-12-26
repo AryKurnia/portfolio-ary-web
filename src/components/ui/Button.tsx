@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
-import { ArrowDownIcon, ArrowRightIcon } from "@/components/icons";
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 /**
@@ -25,7 +25,7 @@ export function buttonClasses({
 }: Pick<ButtonProps, "variant" | "size" | "className">) {
   return cn(
     "group/btn inline-flex shrink-0 items-center justify-center gap-2 rounded-sm text-btn whitespace-nowrap",
-    "transition-colors duration-150 select-none",
+    "cursor-pointer transition-[background-color,border-color,color,opacity,transform,scale] duration-150 ease-out select-none active:scale-[0.97]",
     "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-strong",
     "aria-disabled:pointer-events-none disabled:pointer-events-none",
     size === "lg" ? "h-12 px-6" : "h-10 px-4",
@@ -36,11 +36,12 @@ export function buttonClasses({
   );
 }
 
-/** Panah di akhir tombol bergeser 3 px ke arahnya saat hover (→ kanan, ↓ bawah). */
+/** Panah di akhir tombol bergeser 3 px ke arahnya saat hover (→ kanan, ↓ bawah, ↑ atas). */
 function nudgeClass(icon: ReactNode) {
   if (!isValidElement(icon)) return "";
   if (icon.type === ArrowRightIcon) return "group-hover/btn:translate-x-[3px]";
   if (icon.type === ArrowDownIcon) return "group-hover/btn:translate-y-[3px]";
+  if (icon.type === ArrowUpIcon) return "group-hover/btn:-translate-y-[3px]";
   return "";
 }
 

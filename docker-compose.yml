@@ -3,9 +3,11 @@
 # Variabel (isi di file `.env` di folder ini, atau di shell):
 #   PUBLIC_API_URL    wajib. Alamat API yang dibuka BROWSER, mis. https://api.arykurnia.my.id/api/v1
 #                     (tertanam saat build — ganti nilainya = build ulang).
-#   BUILD_API_URL     alamat API untuk proses `next build` (halaman utama dirender saat build).
-#                     Build tidak bisa masuk network portfolio_net → lewat port API di host.
-#                     Default http://127.0.0.1:3010/api/v1 (container API: 127.0.0.1:3010->3010).
+#   BUILD_API_URL     opsional. Alamat API untuk proses `next build` (build aman offline;
+#                     default http://127.0.0.1:3010/api/v1).
+#   PUBLIC_SITE_URL   opsional. URL kanonis situs untuk SEO, sitemap, Open Graph & JSON-LD
+#                     (default https://arykurnia.my.id).
+#   GOOGLE_SITE_VERIFICATION  opsional. Kode verifikasi meta Google Search Console.
 #   INTERNAL_API_URL  alamat API untuk server Next saat berjalan, lewat network portfolio_net.
 #                     Default http://portofolio-ary-api-api-1:3010/api/v1 (nama container API).
 #   WEB_PORT          port di host untuk Nginx (proxy_pass http://127.0.0.1:WEB_PORT). Default 5173.
@@ -21,6 +23,8 @@ services:
       args:
         NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:?Isi PUBLIC_API_URL, mis. https://api.arykurnia.my.id/api/v1}
         API_INTERNAL_URL: ${BUILD_API_URL:-http://127.0.0.1:3010/api/v1}
+        NEXT_PUBLIC_SITE_URL: ${PUBLIC_SITE_URL:-https://arykurnia.my.id}
+        NEXT_PUBLIC_GOOGLE_SITE_VERIFICATION: ${GOOGLE_SITE_VERIFICATION:-}
     image: portfolio-ary-web:latest
     container_name: portfolio-ary-web
     environment:

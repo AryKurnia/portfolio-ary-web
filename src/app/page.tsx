@@ -1,21 +1,19 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { ArrowRightIcon } from "@/components/icons";
 import { CertificateList } from "@/components/portfolio/Certificates";
+import { ContactSection } from "@/components/portfolio/ContactSection";
 import { ExperienceColumn } from "@/components/portfolio/ExperienceColumn";
 import { Hero } from "@/components/portfolio/Hero";
-import { ProjectCard } from "@/components/portfolio/ProjectCard";
-import { ProjectCarousel } from "@/components/portfolio/ProjectCarousel";
+import { PageViewTracker } from "@/components/portfolio/PageViewTracker";
+import { HomeProjectsSection } from "@/components/portfolio/ProjectsShowcase";
 import { Section } from "@/components/portfolio/Section";
 import { ScrollReveal } from "@/components/portfolio/ScrollReveal";
 import { SECTIONS } from "@/components/portfolio/sections";
+import { SiteFooter } from "@/components/portfolio/SiteFooter";
 import { SiteHeader } from "@/components/portfolio/SiteHeader";
-import { SkillTile } from "@/components/portfolio/SkillTile";
-import { ButtonLink } from "@/components/ui/Button";
-import { SocialLinks } from "@/components/ui/SocialLinks";
+import { SkillChip } from "@/components/portfolio/SkillChip";
 import { getPortfolio } from "@/lib/api/public";
-
-const SITE_NAME = "Ary Kurnia";
+import { safeJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 /** Halaman portofolio: satu request `GET /portfolio`, dirender server dan di-cache (ISR). */
 async function PortfolioHome() {
@@ -26,10 +24,59 @@ async function PortfolioHome() {
   const hasCertificates = certificates.length > 0;
   const sections = hasCertificates ? SECTIONS : SECTIONS.filter((id) => id !== "certificates");
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        inLanguage: "id",
+      },
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        jobTitle: profile.role_badge || "Web & Back-End Developer",
+        description: profile.about || SITE_DESCRIPTION,
+        ...(profile.photo?.url ? { image: profile.photo.url } : {}),
+        ...(profile.email ? { email: `mailto:${profile.email}` } : {}),
+        ...(profile.location
+          ? { address: { "@type": "PostalAddress", addressLocality: profile.location } }
+          : {}),
+        sameAs: social_links.map((s) => s.url),
+        knowsAbout: skills.map((s) => s.name),
+        ...(timeline.education.length > 0
+          ? {
+              alumniOf: timeline.education.map((edu) => ({
+                "@type": "EducationalOrganization",
+                name: edu.name,
+              })),
+            }
+          : {}),
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": `${SITE_URL}/#profilepage`,
+        url: SITE_URL,
+        name: SITE_TITLE,
+        mainEntity: { "@id": `${SITE_URL}/#person` },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+    ],
+  };
+
   return (
     <>
-      <SiteHeader name={SITE_NAME} sections={sections} />
-      <main>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}
+      />
+      <SiteHeader name={SITE_NAME} sections={sections} socialLinks={social_links} />
+      <main id="main-content">
         <Hero profile={profile} socialLinks={social_links} />
 
         <Section id="about-me" tone="secondary" intro={profile.about} />
@@ -38,62 +85,20 @@ async function PortfolioHome() {
           {skills.length === 0 ? (
             <p className="text-body-sm text-muted">No skills yet.</p>
           ) : (
-            <div className="flex flex-col gap-8 tablet:gap-10">
-              {skills.map((group) => (
-                // per kategori: muncul saat di-scroll, kotak skill menyusul satu per satu (.skill-pop)
-                <div key={group.category.id} data-reveal="">
-                  <h3 className="text-title">{group.category.name}</h3>
-                  <ul className="mt-3 flex flex-wrap gap-3 tablet:gap-4">
-                    {group.items.map((skill, i) => (
-                      <SkillTile key={skill.id} skill={skill} index={i} />
-                    ))}
-                  </ul>
-                </div>
+            <ul className="flex flex-wrap gap-3" data-reveal="">
+              {skills.map((skill, i) => (
+                <SkillChip key={skill.id} skill={skill} index={i} />
               ))}
-            </div>
+            </ul>
           )}
         </Section>
 
         <Section id="project" tone="secondary" intro={profile.project_intro} staggerChildren>
-          {projects.items.length === 0 ? (
-            <p className="rounded-md border border-dashed border-subtle px-6 py-10 text-center text-body-sm text-muted">
-              No projects yet.
-            </p>
-          ) : (
-            <>
-              <div className="tablet:hidden" data-reveal="">
-                <ProjectCarousel
-                  projects={projects.items}
-                  trailing={
-                    projects.has_more && (
-                      <ButtonLink href="/projects" size="sm" icon={<ArrowRightIcon />}>
-                        See all
-                      </ButtonLink>
-                    )
-                  }
-                />
-              </div>
-              <ul className="hidden grid-cols-2 gap-6 tablet:grid desktop:grid-cols-3">
-                {projects.items.map((p, i) => (
-                  // stagger per baris (kartu ke-1/2/3 = 0/70/140 ms)
-                  <li key={p.id} data-reveal="" style={{ "--reveal-i": i % 3 } as React.CSSProperties}>
-                    <ProjectCard project={p} className="h-full" />
-                  </li>
-                ))}
-              </ul>
-              {projects.has_more && (
-                <ButtonLink
-                  href="/projects"
-                  size="sm"
-                  icon={<ArrowRightIcon />}
-                  data-reveal=""
-                  className="mt-10 hidden tablet:inline-flex"
-                >
-                  See all projects
-                </ButtonLink>
-              )}
-            </>
-          )}
+          <HomeProjectsSection
+            projects={projects.items}
+            hasMore={projects.has_more}
+            skills={skills}
+          />
         </Section>
 
         <Section id="experience" tone="primary">
@@ -110,16 +115,13 @@ async function PortfolioHome() {
         )}
 
         <Section id="contact-me" tone={hasCertificates ? "primary" : "secondary"}>
-          <p className="text-caption text-muted">Email</p>
-          <a
-            href={`mailto:${profile.email}`}
-            className="mt-1 inline-block text-body underline-offset-4 hover:underline"
-          >
-            {profile.email}
-          </a>
-          <SocialLinks links={social_links} variant="labeled" className="mt-10" />
+          <ContactSection email={profile.email} socialLinks={social_links} />
         </Section>
       </main>
+      <SiteFooter />
+      <Suspense>
+        <PageViewTracker />
+      </Suspense>
       <ScrollReveal />
     </>
   );

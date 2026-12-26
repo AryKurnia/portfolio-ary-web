@@ -26,7 +26,7 @@ export function SkillsSection() {
   const catName = new Map(cats.map((c) => [c.id, c.name]));
 
   return (
-    <SectionCard id="skills" description="Grouped by category. Drag to reorder." onAdd={() => setSkillPanel({ skill: null })}>
+    <SectionCard id="skills" description="Shown as one mixed list. Drag to reorder." onAdd={() => setSkillPanel({ skill: null })}>
       <QueryState
         label="skills"
         rows={3}
@@ -40,49 +40,51 @@ export function SkillsSection() {
         {(skills.data ?? []).length === 0 ? (
           <EmptyState
             title="No skills yet"
-            body={cats.length === 0 ? "Add a category first, then add your skills." : "Add your first skill to show it on your portfolio."}
-            onAction={cats.length === 0 ? () => setCategoryPanel({ category: null }) : () => setSkillPanel({ skill: null })}
-            actionLabel={cats.length === 0 ? "Add category" : "Add item"}
+            body="Add your first skill to show it on your portfolio."
+            onAction={() => setSkillPanel({ skill: null })}
+            actionLabel="Add item"
           />
         ) : (
-          <div className="flex flex-col gap-2">
-            {cats.map((cat) => {
-              const items = (skills.data ?? []).filter((s) => s.category_id === cat.id);
-              if (items.length === 0) return null;
-              return (
-                <SortableList
-                  key={cat.id}
-                  items={items}
-                  label={(s) => s.name}
-                  onReorder={(ids) =>
-                    reorder<Skill>(keys.skills, ids, applyOrder, () => api.skills.reorder(cat.id, ids))
-                  }
-                  renderItem={(s, grip) => (
-                    <ListItem
-                      title={s.name}
-                      meta={catName.get(s.category_id)}
-                      draft={!s.is_published}
-                      grip={grip}
-                      onEdit={() => setSkillPanel({ skill: s })}
-                      onDelete={() =>
-                        ask(() => run(() => api.skills.remove(s.id), { invalidate: [keys.skills, keys.categories], success: "Item deleted" }))
-                      }
-                    />
-                  )}
-                />
-              );
-            })}
-          </div>
+          <SortableList
+            items={skills.data ?? []}
+            label={(s) => s.name}
+            onReorder={(ids) =>
+              reorder<Skill>(keys.skills, ids, applyOrder, () => api.skills.reorder(ids))
+            }
+            renderItem={(s, grip) => (
+              <ListItem
+                title={s.name}
+                meta={
+                  [
+                    s.category_id !== null ? catName.get(s.category_id) : null,
+                    !s.logo ? "no logo" : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || undefined
+                }
+                draft={!s.is_published}
+                grip={grip}
+                onEdit={() => setSkillPanel({ skill: s })}
+                onDelete={() =>
+                  ask(() => run(() => api.skills.remove(s.id), { invalidate: [keys.skills, keys.categories], success: "Item deleted" }))
+                }
+              />
+            )}
+          />
         )}
 
         <div className="flex flex-col gap-4">
           <SubHeader
-            title="Categories"
-            description="Groups on the portfolio. A category with skills can't be deleted."
+            title="Labels (internal)"
+            description="Only for grouping here — not shown on the portfolio."
             onAdd={() => setCategoryPanel({ category: null })}
           />
           {cats.length === 0 ? (
-            <EmptyState body="Add a category such as “Frontend” or “Backend”." onAction={() => setCategoryPanel({ category: null })} actionLabel="Add category" />
+            <EmptyState
+              body='Add a label such as "Frontend", "Backend", or "Soft skills".'
+              onAction={() => setCategoryPanel({ category: null })}
+              actionLabel="Add label"
+            />
           ) : (
             <SortableList
               items={cats}
@@ -101,7 +103,7 @@ export function SkillsSection() {
                       run(() => api.categories.remove(c.id), {
                         invalidate: [keys.categories],
                         success: "Item deleted",
-                        conflictMessage: "Remove its skills before deleting this category.",
+                        conflictMessage: "Remove its skills before deleting this label.",
                       }),
                     )
                   }

@@ -3,7 +3,8 @@ import { ArrowRightIcon, PlusIcon, RefreshIcon } from "@/components/icons";
 import { CertificateList } from "@/components/portfolio/Certificates";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/portfolio/ProjectCard";
 import { ProjectCarousel } from "@/components/portfolio/ProjectCarousel";
-import { SkillTileSkeleton } from "@/components/portfolio/SkillTile";
+import { SkillChip, SkillChipSkeleton } from "@/components/portfolio/SkillChip";
+import { SiteFooter } from "@/components/portfolio/SiteFooter";
 import { TimelineList } from "@/components/portfolio/Timeline";
 import { BackLink } from "@/components/ui/BackLink";
 import { Button } from "@/components/ui/Button";
@@ -26,9 +27,48 @@ const img = (n: number): Image => ({
 });
 
 const projects: PublicProject[] = [
-  { id: 1, title: "Nature Music App", description: "Elevate your fitness journey with AI🚀, Personalized workouts, real-time feedback, and more!", image: img(1), link_url: "https://example.com", show_button: true },
-  { id: 2, title: "FitAI Coach", description: "Elevate your fitness journey with AI🚀, Personalized workouts, real-time feedback, and more!", image: img(2), link_url: "https://example.com", show_button: true },
-  { id: 3, title: "Personal Portfolio", description: "I can create UI mockups for you as well as websites, mobile apps, POS, dashboards and more.", image: img(3), link_url: null, show_button: false },
+  {
+    id: 1,
+    title: "Nature Music App",
+    description: "Relaxing ambient soundscapes with customizable nature mixes, sleep timer, and offline playback.",
+    image: img(1),
+    images: [img(1)],
+    role: "Full-stack",
+    team: "solo",
+    tech_stack: ["TypeScript", "Next.js", "Tailwind"],
+    link_url: "https://example.com",
+    repo_url: "https://github.com/example/nature-music",
+    repo: { language: "TypeScript", stars: 12, license: "MIT", archived: false, synced_at: "2026-12-24T00:00:00.000Z" },
+    show_button: true,
+  },
+  {
+    id: 2,
+    title: "FitAI Coach",
+    description: "Elevate your fitness journey with AI, personalized workouts, real-time feedback, and more!",
+    image: img(2),
+    images: [img(2)],
+    role: null,
+    team: null,
+    tech_stack: [],
+    link_url: "https://example.com",
+    repo_url: null,
+    repo: null,
+    show_button: true,
+  },
+  {
+    id: 3,
+    title: "Personal Portfolio",
+    description: "Portfolio site + Content Manager (CMS), powered by its own REST API. Dark/Light theme, responsive, accessible.",
+    image: img(3),
+    images: [img(3)],
+    role: "Full-stack",
+    team: "solo",
+    tech_stack: ["Next.js", "TypeScript", "hapi", "MariaDB"],
+    link_url: null,
+    repo_url: "https://github.com/AryKurnia/portfolio-ary-web",
+    repo: { language: "TypeScript", stars: 0, license: "MIT", archived: false, synced_at: "2026-12-24T00:00:00.000Z" },
+    show_button: false,
+  },
 ];
 
 const group: PublicOrganization = {
@@ -74,12 +114,18 @@ export default function ComponentsPage() {
       <div className="max-w-[375px]">
         <ProjectCarousel projects={projects} trailing={<Button size="sm" icon={<ArrowRightIcon />}>See all</Button>} />
       </div>
-      <ul className="flex gap-3"><SkillTileSkeleton /><SkillTileSkeleton /></ul>
+      <ul className="flex flex-wrap gap-3">
+        <SkillChip skill={{ id: 1, name: "Node.js", logo: img(1) }} />
+        <SkillChip skill={{ id: 2, name: "Komunikasi", logo: null }} />
+        <SkillChipSkeleton />
+        <SkillChipSkeleton wide />
+      </ul>
       <Pagination page={1} totalPages={2} href={(p) => `/dev/components?page=${p}`} />
       <Pagination page={5} totalPages={9} href={(p) => `/dev/components?page=${p}`} />
       <TimelineList orgs={[group]} />
       <CertificateList certificates={certificates} />
       <ErrorState title="Couldn't load projects" action={<Button size="sm" icon={<RefreshIcon />}>Try again</Button>} />
+      <SiteFooter />
     </main>
   );
 }

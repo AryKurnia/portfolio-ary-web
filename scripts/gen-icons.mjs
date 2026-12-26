@@ -4,10 +4,9 @@
 import { readFileSync, readdirSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 
-const root = "frontend-handoff/design/assets";
+const root = process.env.HANDOFF_ASSETS_DIR ?? "../proyek-portofolio/frontend-handoff/design/assets";
 // Ikon sosial berukuran 44 (ikon 32 di tengah area sentuh 44) → crop ke 32.
 const viewBoxOverride = {
-  "arrow-down": "16 25 16 16",
   ...Object.fromEntries(
     ["discord", "facebook", "github", "instagram", "linkedin"].map((n) => [n, "6 6 32 32"]),
   ),

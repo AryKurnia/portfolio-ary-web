@@ -112,7 +112,7 @@
   /* Masuk halaman (hero): naik 12 px + fade, sekali. `both` = tersembunyi sampai giliran (delay). */
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade-slow: fade-in 0.9s ease-out both;
-  /* Lightbox sertifikat: membesar halus 96% → 100% sambil memudar masuk. */
+  /* Dialog / lightbox: membesar halus sambil memudar. */
   --animate-zoom-in: zoom-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
 
   @keyframes panel-in {
@@ -190,6 +190,27 @@ html::-webkit-scrollbar-thumb:active {
   html {
     scrollbar-width: thin;
     scrollbar-color: var(--color-icon-default) transparent;
+  }
+}
+
+/* Scrollbar ramping monokrom untuk kolom #experience saat daftar panjang (tablet/desktop). */
+.timeline-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.timeline-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.timeline-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border-subtle);
+  border-radius: 9999px;
+}
+.timeline-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-icon-secondary);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .timeline-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-subtle) transparent;
   }
 }
 
@@ -288,6 +309,133 @@ html::-webkit-scrollbar-thumb:active {
 @keyframes draw-line {
   from { stroke-dashoffset: 1; }
   to { stroke-dashoffset: 0; }
+}
+
+/* Animasi masuk, sorot radial bernapas, dan aksen melayang pada kartu terminal Hero (Hero.tsx). */
+.hero-card-in {
+  animation: hero-card-in 0.7s cubic-bezier(0.16, 1, 0.3, 1) 120ms both;
+}
+.hero-photo-in {
+  animation: hero-photo-in 0.85s cubic-bezier(0.16, 1, 0.3, 1) 260ms both;
+}
+.hero-glow {
+  animation: hero-glow 6s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+.hero-shape-square-outer {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 300ms) both,
+    hero-square-outer 4.8s ease-in-out var(--accent-delay, 300ms) infinite;
+}
+.hero-shape-square-dashed {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 380ms) both,
+    hero-square-dashed 4.2s ease-in-out var(--accent-delay, 380ms) infinite;
+}
+.hero-shape-dot {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 440ms) both,
+    hero-dot-bob 3.2s ease-in-out var(--accent-delay, 440ms) infinite;
+}
+.hero-shape-tri-outer {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 340ms) both,
+    hero-tri-outer 4.6s ease-in-out var(--accent-delay, 340ms) infinite;
+}
+.hero-shape-tri-solid {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 420ms) both,
+    hero-tri-solid 3.6s ease-in-out var(--accent-delay, 420ms) infinite;
+}
+.hero-shape-cross-big {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 480ms) both,
+    hero-cross-big 4.4s ease-in-out var(--accent-delay, 480ms) infinite;
+}
+.hero-shape-cross-small {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 540ms) both,
+    hero-cross-small 3.5s ease-in-out var(--accent-delay, 540ms) infinite;
+}
+.hero-shape-ring {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 520ms) both,
+    hero-ring-float 4.5s ease-in-out var(--accent-delay, 520ms) infinite;
+}
+.hero-shape-ring-inner {
+  will-change: transform, opacity;
+  animation: hero-ring-inner 4.5s ease-in-out var(--accent-delay, 520ms) infinite;
+}
+.hero-shape-wave {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 440ms) both,
+    hero-wave-drift 4.2s ease-in-out var(--accent-delay, 440ms) infinite;
+}
+
+@keyframes hero-card-in {
+  from { opacity: 0; transform: translate3d(0, 18px, 0) scale(0.97); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes hero-photo-in {
+  from { opacity: 0; transform: translate3d(0, 14px, 0) scale(0.985); }
+  to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
+}
+@keyframes hero-accent-in {
+  from { opacity: 0; scale: 0.65; }
+  to { opacity: 1; scale: 1; }
+}
+@keyframes hero-square-outer {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(5px, -11px, 0) rotate(7deg); }
+}
+@keyframes hero-square-dashed {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-6px, 9px, 0) rotate(-11deg); }
+}
+@keyframes hero-dot-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -9px, 0) scale(1.25); }
+}
+@keyframes hero-tri-outer {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-7px, -11px, 0) rotate(-14deg); }
+}
+@keyframes hero-tri-solid {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(5px, 8px, 0) rotate(12deg); }
+}
+@keyframes hero-cross-big {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(6px, -10px, 0) rotate(24deg); }
+}
+@keyframes hero-cross-small {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-4px, 7px, 0) rotate(-28deg); }
+}
+@keyframes hero-ring-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5px, -10px, 0) scale(1.1); }
+}
+@keyframes hero-ring-inner {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.82); opacity: 0.7; }
+}
+@keyframes hero-wave-drift {
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(9px, -5px, 0); }
+}
+@keyframes hero-glow {
+  0%, 100% { opacity: 0.78; transform: scale(1); }
+  50% { opacity: 1; transform: scale(1.04); }
 }
 
 /* #experience — "timeline tumbuh" (Timeline.tsx). Berjalan saat blok konten muncul di-scroll;

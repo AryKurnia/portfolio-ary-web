@@ -62,6 +62,8 @@ export function QueryState({
 type ProfileValues = {
   greeting: string;
   tagline: string;
+  role_badge: string;
+  location: string;
   about: string;
   project_intro: string;
   email: string;
@@ -71,6 +73,8 @@ type ProfileValues = {
 const toValues = (p: AdminProfile): ProfileValues => ({
   greeting: p.greeting,
   tagline: p.tagline,
+  role_badge: p.role_badge ?? "",
+  location: p.location ?? "",
   about: p.about,
   project_intro: p.project_intro ?? "",
   email: p.email,
@@ -95,6 +99,8 @@ export function useProfileForm(profile: AdminProfile | undefined, fields: readon
       if (!dirty[f]) continue;
       if (f === "photo") input.photo_id = values.photo?.id ?? null;
       else if (f === "project_intro") input.project_intro = values.project_intro.trim() || null;
+      else if (f === "role_badge") input.role_badge = values.role_badge.trim() || null;
+      else if (f === "location") input.location = values.location.trim() || null;
       else input[f] = values[f].trim();
     }
     if (Object.keys(input).length === 0) {
@@ -125,9 +131,9 @@ function SaveRow({ saving, disabled, form }: { saving: boolean; disabled?: boole
   );
 }
 
-/** #home: Greeting, Tagline, Photo (upload `profile_photo`) → Save changes. */
+/** #home: Greeting, Tagline, Status bar (Role badge & Location), Photo → Save changes. */
 export function HomeFields({ profile }: { profile: AdminProfile }) {
-  const { form, submit } = useProfileForm(profile, ["greeting", "tagline", "photo"]);
+  const { form, submit } = useProfileForm(profile, ["greeting", "tagline", "role_badge", "location", "photo"]);
   const { register, control, formState } = form;
   const [uploading, setUploading] = useState(false);
   return (
@@ -144,6 +150,22 @@ export function HomeFields({ profile }: { profile: AdminProfile }) {
         error={formState.errors.tagline?.message}
         {...register("tagline", { required: REQUIRED })}
       />
+      <div className="grid grid-cols-1 gap-6 tablet:grid-cols-2">
+        <TextField
+          label="Role badge"
+          maxLength={40}
+          placeholder="Web & Back-End"
+          error={formState.errors.role_badge?.message}
+          {...register("role_badge")}
+        />
+        <TextField
+          label="Location"
+          maxLength={60}
+          placeholder="Makassar, ID"
+          error={formState.errors.location?.message}
+          {...register("location")}
+        />
+      </div>
       <Controller
         control={control}
         name="photo"

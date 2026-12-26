@@ -21,9 +21,10 @@ function make(viewBox: string, inner: string) {
   return Icon;
 }
 
-export const ArrowDownIcon = make("16 25 16 16", "<g><g><path transform=\"matrix(-0.0000000429241 1 -1 -0.0000000445131 24 24)\" d=\"M0 -1L16 -1L16 1L0 1ZM9.427 3.381L15.427 -0.819L15.427 0.819L9.427 -3.381C8.974 -3.697 8.864 -4.321 9.181 -4.773C9.497 -5.226 10.121 -5.336 10.573 -5.019L16.573 -0.819C16.841 -0.632 17 -0.326 17 0C17 0.326 16.841 0.632 16.573 0.819L10.573 5.019C10.121 5.336 9.497 5.226 9.181 4.773C8.864 4.321 8.974 3.697 9.427 3.381\" fill=\"currentColor\"/></g></g>");
+export const ArrowDownIcon = make("0 0 16 16", "<g><g><path transform=\"matrix(1 0 0 1 3 1.5)\" d=\"M5 0L5 13M0 8L5 13L10 8\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>");
 export const ArrowLeftIcon = make("0 0 16 16", "<g><g><path transform=\"matrix(1 0 0 1 1.5 3)\" d=\"M13 5L0 5M5 0L0 5L5 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>");
 export const ArrowRightIcon = make("0 0 16 16", "<g><g><path transform=\"matrix(1 0 0 1 1.5 3)\" d=\"M0 5L13 5M8 0L13 5L8 10\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>");
+export const ArrowUpIcon = make("0 0 16 16", "<g><g><path transform=\"matrix(1 0 0 1 3 1.5)\" d=\"M5 13L5 0M0 5L5 0L10 5\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>");
 export const CheckIcon = make("0 0 16 16", "<g><g><path transform=\"matrix(1 0 0 1 3 4.5)\" d=\"M0 4L3.5 7.5L10 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.75\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>");
 export const ChevronDownIcon = make("0 0 16 16", "<g><g><path transform=\"matrix(1 0 0 1 4 6)\" d=\"M0 0L4 4L8 0\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></g></g>");
 export const CloseIcon = make("0 0 16 16", "<g><g><path transform=\"matrix(1 0 0 1 3.5 3.5)\" d=\"M0 0L9 9M9 0L0 9\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.5\" stroke-linecap=\"round\"/></g></g>");
