@@ -193,6 +193,27 @@ html::-webkit-scrollbar-thumb:active {
   }
 }
 
+/* Scrollbar ramping monokrom untuk kolom #experience saat daftar panjang (tablet/desktop). */
+.timeline-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+.timeline-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.timeline-scroll::-webkit-scrollbar-thumb {
+  background: var(--color-border-subtle);
+  border-radius: 9999px;
+}
+.timeline-scroll::-webkit-scrollbar-thumb:hover {
+  background: var(--color-icon-secondary);
+}
+@supports not selector(::-webkit-scrollbar) {
+  .timeline-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-border-subtle) transparent;
+  }
+}
+
 /* Selalu mode Dark di dalam elemen ini, mis. lightbox sertifikat di atas scrim hitam 85%
    (tetap terbaca saat halaman memakai mode Light). Nilai = :root Dark di tokens.css. */
 .tone-dark {

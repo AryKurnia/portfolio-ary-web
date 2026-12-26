@@ -3,7 +3,8 @@ import { ArrowRightIcon, PlusIcon, RefreshIcon } from "@/components/icons";
 import { CertificateList } from "@/components/portfolio/Certificates";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/portfolio/ProjectCard";
 import { ProjectCarousel } from "@/components/portfolio/ProjectCarousel";
-import { SkillTileSkeleton } from "@/components/portfolio/SkillTile";
+import { SkillChip, SkillChipSkeleton } from "@/components/portfolio/SkillChip";
+import { SiteFooter } from "@/components/portfolio/SiteFooter";
 import { TimelineList } from "@/components/portfolio/Timeline";
 import { BackLink } from "@/components/ui/BackLink";
 import { Button } from "@/components/ui/Button";
@@ -74,12 +75,18 @@ export default function ComponentsPage() {
       <div className="max-w-[375px]">
         <ProjectCarousel projects={projects} trailing={<Button size="sm" icon={<ArrowRightIcon />}>See all</Button>} />
       </div>
-      <ul className="flex gap-3"><SkillTileSkeleton /><SkillTileSkeleton /></ul>
+      <ul className="flex flex-wrap gap-3">
+        <SkillChip skill={{ id: 1, name: "Node.js", logo: img(1) }} />
+        <SkillChip skill={{ id: 2, name: "Komunikasi", logo: null }} />
+        <SkillChipSkeleton />
+        <SkillChipSkeleton wide />
+      </ul>
       <Pagination page={1} totalPages={2} href={(p) => `/dev/components?page=${p}`} />
       <Pagination page={5} totalPages={9} href={(p) => `/dev/components?page=${p}`} />
       <TimelineList orgs={[group]} />
       <CertificateList certificates={certificates} />
       <ErrorState title="Couldn't load projects" action={<Button size="sm" icon={<RefreshIcon />}>Try again</Button>} />
+      <SiteFooter />
     </main>
   );
 }

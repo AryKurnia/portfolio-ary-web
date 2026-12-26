@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { isValidElement, type ComponentProps, type ReactNode } from "react";
-import { ArrowDownIcon, ArrowRightIcon } from "@/components/icons";
+import { ArrowDownIcon, ArrowRightIcon, ArrowUpIcon } from "@/components/icons";
 import { cn } from "@/lib/cn";
 
 /**
@@ -36,11 +36,12 @@ export function buttonClasses({
   );
 }
 
-/** Panah di akhir tombol bergeser 3 px ke arahnya saat hover (→ kanan, ↓ bawah). */
+/** Panah di akhir tombol bergeser 3 px ke arahnya saat hover (→ kanan, ↓ bawah, ↑ atas). */
 function nudgeClass(icon: ReactNode) {
   if (!isValidElement(icon)) return "";
   if (icon.type === ArrowRightIcon) return "group-hover/btn:translate-x-[3px]";
   if (icon.type === ArrowDownIcon) return "group-hover/btn:translate-y-[3px]";
+  if (icon.type === ArrowUpIcon) return "group-hover/btn:-translate-y-[3px]";
   return "";
 }
 

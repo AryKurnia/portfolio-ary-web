@@ -2,6 +2,7 @@ import { Suspense } from "react";
 import { io } from "next/cache";
 import { ArrowRightIcon } from "@/components/icons";
 import { CertificateList } from "@/components/portfolio/Certificates";
+import { ContactSection } from "@/components/portfolio/ContactSection";
 import { ExperienceColumn } from "@/components/portfolio/ExperienceColumn";
 import { Hero } from "@/components/portfolio/Hero";
 import { ProjectCard } from "@/components/portfolio/ProjectCard";
@@ -9,10 +10,10 @@ import { ProjectCarousel } from "@/components/portfolio/ProjectCarousel";
 import { Section } from "@/components/portfolio/Section";
 import { ScrollReveal } from "@/components/portfolio/ScrollReveal";
 import { SECTIONS } from "@/components/portfolio/sections";
+import { SiteFooter } from "@/components/portfolio/SiteFooter";
 import { SiteHeader } from "@/components/portfolio/SiteHeader";
-import { SkillTile } from "@/components/portfolio/SkillTile";
+import { SkillChip } from "@/components/portfolio/SkillChip";
 import { ButtonLink } from "@/components/ui/Button";
-import { SocialLinks } from "@/components/ui/SocialLinks";
 import { getPortfolio } from "@/lib/api/public";
 
 const SITE_NAME = "Ary Kurnia";
@@ -28,7 +29,7 @@ async function PortfolioHome() {
 
   return (
     <>
-      <SiteHeader name={SITE_NAME} sections={sections} />
+      <SiteHeader name={SITE_NAME} sections={sections} socialLinks={social_links} />
       <main>
         <Hero profile={profile} socialLinks={social_links} />
 
@@ -38,9 +39,9 @@ async function PortfolioHome() {
           {skills.length === 0 ? (
             <p className="text-body-sm text-muted">No skills yet.</p>
           ) : (
-            <ul className="flex flex-wrap gap-3 tablet:gap-4" data-reveal="">
+            <ul className="flex flex-wrap gap-3" data-reveal="">
               {skills.map((skill, i) => (
-                <SkillTile key={skill.id} skill={skill} index={i} />
+                <SkillChip key={skill.id} skill={skill} index={i} />
               ))}
             </ul>
           )}
@@ -102,16 +103,10 @@ async function PortfolioHome() {
         )}
 
         <Section id="contact-me" tone={hasCertificates ? "primary" : "secondary"}>
-          <p className="text-caption text-muted">Email</p>
-          <a
-            href={`mailto:${profile.email}`}
-            className="mt-1 inline-block text-body underline-offset-4 hover:underline"
-          >
-            {profile.email}
-          </a>
-          <SocialLinks links={social_links} variant="labeled" className="mt-10" />
+          <ContactSection email={profile.email} socialLinks={social_links} />
         </Section>
       </main>
+      <SiteFooter />
       <ScrollReveal />
     </>
   );

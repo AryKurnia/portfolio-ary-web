@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { io } from "next/cache";
 import { Suspense } from "react";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/portfolio/ProjectCard";
+import { SiteFooter } from "@/components/portfolio/SiteFooter";
 import { TopBar } from "@/components/portfolio/TopBar";
 import { BackLink } from "@/components/ui/BackLink";
 import { ErrorState } from "@/components/ui/ErrorState";
@@ -101,9 +102,9 @@ function ProjectListSkeleton() {
 /** Projects Archive (`02 · Projects Archive`). */
 export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   return (
-    <>
+    <div className="flex min-h-dvh flex-col">
       <TopBar name={SITE_NAME} />
-      <main className="mx-auto max-w-[1366px] px-6 pt-6 pb-16 tablet:px-10 tablet:pt-10 tablet:pb-20 desktop:px-30 desktop:pt-12 desktop:pb-24">
+      <main className="mx-auto w-full max-w-[1366px] flex-1 px-6 pt-6 pb-16 tablet:px-10 tablet:pt-10 tablet:pb-20 desktop:px-30 desktop:pt-12 desktop:pb-24">
         <BackLink />
         <h1 className="mt-6 text-heading tablet:mt-8 tablet:text-display desktop:mt-10">#project</h1>
         <Suspense>
@@ -113,6 +114,7 @@ export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
           <ProjectList searchParams={searchParams} />
         </Suspense>
       </main>
-    </>
+      <SiteFooter />
+    </div>
   );
 }

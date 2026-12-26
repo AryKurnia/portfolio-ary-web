@@ -12,9 +12,9 @@ function subscribe(cb: () => void) {
 }
 
 /**
- * `Theme Toggle`: pill 64×32, matahari (Light) · bulan (Dark). `role=switch`,
- * aria-checked = mode Dark aktif. Tampilan diatur CSS (`light:`), jadi tidak
- * berkedip saat hidrasi; state hanya untuk atribut ARIA.
+ * `Theme Toggle` (Option A): tombol ikon lingkaran 40×40 (area sentuh ≥ 44 px).
+ * `role=switch`, `aria-checked` = mode Dark aktif. Ikon diatur CSS (`light:`) agar
+ * tidak berkedip saat hidrasi; state hanya untuk atribut ARIA.
  */
 export function ThemeToggle({ className }: { className?: string }) {
   const mode = useSyncExternalStore<ColorMode>(subscribe, readColorMode, () => "Dark");
@@ -47,30 +47,23 @@ export function ThemeToggle({ className }: { className?: string }) {
     vt.finished.finally(() => root.classList.remove("theme-switching"));
   }
 
-  const knob =
-    "flex size-7 items-center justify-center rounded-full transition-colors duration-150";
-
   return (
     <button
       type="button"
       role="switch"
       aria-checked={mode === "Dark"}
       aria-label="Dark mode"
+      title={mode === "Dark" ? "Switch to light mode" : "Switch to dark mode"}
       onClick={toggle}
       className={cn(
-        // area sentuh 44 px di sekitar pill 64×32
-        "group relative flex h-8 w-16 shrink-0 items-center justify-between rounded-full border border-subtle bg-section px-0.5",
-        "before:absolute before:-inset-y-1.5 before:inset-x-0 before:content-['']",
-        "hover:border-strong/40 focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-strong",
+        "relative flex size-10 shrink-0 items-center justify-center rounded-full border border-subtle bg-section text-icon transition-colors duration-150",
+        "before:absolute before:-inset-0.5 before:content-['']",
+        "hover:border-strong/50 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-strong",
         className,
       )}
     >
-      <span className={cn(knob, "text-icon-muted light:bg-button light:text-icon-inverse")}>
-        <SunIcon />
-      </span>
-      <span className={cn(knob, "bg-button text-icon-inverse light:bg-transparent light:text-icon-muted")}>
-        <MoonIcon />
-      </span>
+      <SunIcon className="light:hidden" />
+      <MoonIcon className="hidden light:block" />
     </button>
   );
 }

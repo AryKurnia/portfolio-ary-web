@@ -1,52 +1,89 @@
-import { ArrowDownIcon } from "@/components/icons";
+import { ArrowRightIcon } from "@/components/icons";
+import { TypedGreeting } from "@/components/portfolio/TypedGreeting";
 import { ApiImage } from "@/components/ui/ApiImage";
 import { ButtonLink } from "@/components/ui/Button";
 import { SocialLinks } from "@/components/ui/SocialLinks";
-import { TypedGreeting } from "@/components/portfolio/TypedGreeting";
 import type { PublicProfile, PublicSocialLink } from "@/lib/api/types";
 
 /**
- * Dekorasi hero (kotak outline & zigzag) di kanvas 497×470, warna `icon/default`.
- * Foto berada di antara kotak kecil (belakang) dan zigzag/kotak besar (depan).
- * Saat halaman dibuka garis "digambar" (.draw-line, pathLength=1) berurutan, foto memudar masuk.
+ * Kartu terminal `$ whoami` / `profile.png — arykurnia` dengan aksen tombol PS
+ * (`△ ◯ × □` + gelombang) dan gradasi halus di tepi bawah foto profil.
  */
-const draw = (ms: number) => ({ pathLength: 1, className: "draw-line", style: { animationDelay: `${ms}ms` } });
-const ZIGZAG = "0,0 41,-22 67,9 108,-32 154,-22 176,9 239,-14 266,-14 316,9 336,-17 362,0";
+function HeroTerminalCard({ profile }: { profile: PublicProfile }) {
+  const hasStatusBar = Boolean(profile.role_badge || profile.location);
 
-function HeroArt({ photo }: { photo: PublicProfile["photo"] }) {
   return (
-    <div className="relative aspect-[497/470] w-full max-w-[497px] text-icon" aria-hidden={!photo}>
-      <svg viewBox="0 0 497 470" fill="none" className="absolute inset-0 size-full" aria-hidden>
-        <rect x="159" y="56" width="92" height="92" stroke="currentColor" strokeWidth="2" {...draw(150)} />
-      </svg>
-      {photo && (
-        <ApiImage
-          image={photo}
-          alt="Ary Kurnia"
-          sizes="(min-width: 768px) 260px, 0px"
-          priority
-          className="absolute top-0 bottom-[15.3%] left-[11%] h-[84.7%] w-[83%] animate-fade-slow bg-transparent object-contain object-bottom [animation-delay:250ms]"
+    <div className="relative w-full max-w-[420px] px-4 py-4 tablet:px-6">
+      {/* Aksen monokrom tombol PS & gelombang di belakang kartu */}
+      <svg
+        viewBox="0 0 468 420"
+        fill="none"
+        aria-hidden
+        className="pointer-events-none absolute inset-0 size-full text-icon-muted/50"
+      >
+        {/* Kotak outline kecil kanan atas */}
+        <rect x="412" y="14" width="38" height="38" stroke="currentColor" strokeWidth="1.5" />
+        {/* △ kiri atas */}
+        <polygon points="16,136 28,116 40,136" stroke="currentColor" strokeWidth="1.5" />
+        {/* × kanan tengah */}
+        <path d="M430 220L446 236M446 220L430 236" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+        {/* ◯ kanan bawah */}
+        <circle cx="436" cy="322" r="14" stroke="currentColor" strokeWidth="1.5" />
+        <circle cx="436" cy="322" r="7" stroke="currentColor" strokeWidth="1" opacity="0.6" />
+        {/* Gelombang halus kiri bawah */}
+        <path
+          d="M4 338c14-12 28 12 42 0s28 12 42 0"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
         />
-      )}
-      <svg viewBox="0 0 497 470" fill="none" className="absolute inset-0 size-full" aria-hidden>
-        <rect x="289" y="261" width="207" height="207" stroke="currentColor" strokeWidth="2" {...draw(300)} />
-        {[338, 375, 412].map((y, i) => (
-          <polyline
-            key={y}
-            points={ZIGZAG}
-            transform={`translate(1 ${y})`}
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinejoin="miter"
-            {...draw(450 + i * 120)}
-          />
-        ))}
+        <path
+          d="M4 356c14-12 28 12 42 0s28 12 42 0"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+          opacity="0.6"
+        />
       </svg>
+
+      <div className="relative overflow-hidden rounded-md border border-subtle bg-section shadow-dialog">
+        <div className="relative flex items-center justify-center border-b border-subtle px-4 py-2.5">
+          <div className="absolute left-4 flex items-center gap-1.5" aria-hidden>
+            <span className="size-2.5 rounded-full bg-icon-muted/40" />
+            <span className="size-2.5 rounded-full bg-icon-muted/40" />
+            <span className="size-2.5 rounded-full bg-icon-muted/40" />
+          </div>
+          <span className="truncate text-caption text-muted">profile.png — arykurnia</span>
+        </div>
+
+        <div className="relative aspect-[4/3.6] w-full overflow-hidden bg-page/40">
+          {profile.photo && (
+            <ApiImage
+              image={profile.photo}
+              alt="Ary Kurnia"
+              sizes="(min-width: 768px) 360px, 0px"
+              priority
+              className="size-full animate-fade-slow bg-transparent object-contain object-bottom [animation-delay:250ms]"
+            />
+          )}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-section via-section/50 to-transparent"
+          />
+        </div>
+
+        {hasStatusBar && (
+          <div className="flex items-center justify-between gap-4 border-t border-subtle px-4 py-2.5 text-caption text-muted">
+            <span className="truncate">{profile.role_badge ?? ""}</span>
+            <span className="shrink-0">{profile.location ?? ""}</span>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
 
-/** #home — teks dirender server (SSR/ISR), tanpa skeleton (DESIGN.md §9b). */
+/** #home — Option 1 `$ whoami` terminal card, dirender server (SSR/ISR) tanpa skeleton. */
 export function Hero({
   profile,
   socialLinks,
@@ -58,32 +95,40 @@ export function Hero({
     <section
       id="home"
       aria-label="Intro"
-      // Tinggi = satu layar dikurangi navbar (64 / 71 px), konten di tengah vertikal.
-      // svh: tidak melompat saat address bar mobile muncul/hilang. Di 1366×768 hasilnya
-      // sama dengan frame desain (697 px); layar lebih tinggi ikut memanjang.
       className="flex min-h-[calc(100svh-64px)] scroll-mt-16 items-center bg-page px-6 py-16 tablet:min-h-[calc(100svh-71px)] tablet:scroll-mt-[71px] tablet:px-10 tablet:py-20 desktop:px-30 desktop:py-24"
     >
-      <div className="mx-auto flex w-full max-w-[1126px] flex-col justify-center gap-20 desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-10">
-        <div className="flex flex-col">
-          {/* Sapaan diketik (TypedGreeting); sisanya naik berurutan 400 / 480 / 560 ms
-              sementara sapaan masih diketik (statis bila reduced motion). */}
-          <h1 className="text-hero-mobile tablet:text-display-xl">
+      <div className="mx-auto flex w-full max-w-[1126px] flex-col justify-center gap-14 desktop:flex-row desktop:items-center desktop:justify-between desktop:gap-10">
+        <div className="flex flex-col desktop:max-w-[600px]">
+          <p className="text-caption text-muted">$ whoami</p>
+          <h1 className="mt-3 text-hero-mobile tablet:text-display-xl">
             <TypedGreeting text={profile.greeting} />
           </h1>
           <p className="mt-4 animate-rise text-body text-muted [animation-delay:400ms] tablet:text-[20px] tablet:leading-7">
             {profile.tagline}
           </p>
-          <ButtonLink
-            href="#about-me"
-            icon={<ArrowDownIcon />}
-            className="mt-12 w-full animate-rise [animation-delay:480ms] tablet:w-[280px]"
-          >
-            Scroll down
-          </ButtonLink>
+          <div className="mt-8 flex animate-rise flex-col gap-3 [animation-delay:480ms] tablet:mt-10 tablet:flex-row tablet:items-center">
+            <ButtonLink
+              href="#project"
+              variant="filled"
+              size="sm"
+              icon={<ArrowRightIcon />}
+              className="w-full tablet:w-auto"
+            >
+              View projects
+            </ButtonLink>
+            <ButtonLink
+              href="#contact-me"
+              variant="outline"
+              size="sm"
+              className="w-full tablet:w-auto"
+            >
+              Contact me
+            </ButtonLink>
+          </div>
           <SocialLinks links={socialLinks} variant="icon" className="mt-8 animate-rise [animation-delay:560ms]" />
         </div>
-        <div className="hidden justify-center tablet:flex desktop:w-[497px] desktop:shrink">
-          <HeroArt photo={profile.photo} />
+        <div className="hidden justify-center tablet:flex desktop:w-[440px] desktop:shrink-0">
+          <HeroTerminalCard profile={profile} />
         </div>
       </div>
     </section>
