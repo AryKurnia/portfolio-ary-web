@@ -26,7 +26,7 @@ export function SkillsSection() {
   const catName = new Map(cats.map((c) => [c.id, c.name]));
 
   return (
-    <SectionCard id="skills" description="Grouped by category. Drag to reorder." onAdd={() => setSkillPanel({ skill: null })}>
+    <SectionCard id="skills" description="Shown as one mixed list. Drag to reorder." onAdd={() => setSkillPanel({ skill: null })}>
       <QueryState
         label="skills"
         rows={3}
@@ -54,7 +54,14 @@ export function SkillsSection() {
             renderItem={(s, grip) => (
               <ListItem
                 title={s.name}
-                meta={s.category_id !== null ? catName.get(s.category_id) : undefined}
+                meta={
+                  [
+                    s.category_id !== null ? catName.get(s.category_id) : null,
+                    !s.logo ? "no logo" : null,
+                  ]
+                    .filter(Boolean)
+                    .join(" · ") || undefined
+                }
                 draft={!s.is_published}
                 grip={grip}
                 onEdit={() => setSkillPanel({ skill: s })}
@@ -68,12 +75,16 @@ export function SkillsSection() {
 
         <div className="flex flex-col gap-4">
           <SubHeader
-            title="Categories"
-            description="Groups on the portfolio. A category with skills can't be deleted."
+            title="Labels (internal)"
+            description="Only for grouping here — not shown on the portfolio."
             onAdd={() => setCategoryPanel({ category: null })}
           />
           {cats.length === 0 ? (
-            <EmptyState body="Add a category such as “Frontend” or “Backend”." onAction={() => setCategoryPanel({ category: null })} actionLabel="Add category" />
+            <EmptyState
+              body='Add a label such as "Frontend", "Backend", or "Soft skills".'
+              onAction={() => setCategoryPanel({ category: null })}
+              actionLabel="Add label"
+            />
           ) : (
             <SortableList
               items={cats}
@@ -92,7 +103,7 @@ export function SkillsSection() {
                       run(() => api.categories.remove(c.id), {
                         invalidate: [keys.categories],
                         success: "Item deleted",
-                        conflictMessage: "Remove its skills before deleting this category.",
+                        conflictMessage: "Remove its skills before deleting this label.",
                       }),
                     )
                   }

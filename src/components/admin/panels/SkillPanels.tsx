@@ -68,11 +68,11 @@ export function SkillPanel({
         {...register("name", { required: REQUIRED })}
       />
       <SelectField
-        label="Category"
+        label="Label (internal, optional)"
         error={errors.category_id?.message}
         {...register("category_id")}
       >
-        <option value="">None</option>
+        <option value="">No label</option>
         {categories.map((c) => (
           <option key={c.id} value={c.id}>
             {c.name}
@@ -84,7 +84,8 @@ export function SkillPanel({
         name="logo"
         render={({ field, fieldState }) => (
           <UploadField
-            label="Logo"
+            label="Logo (optional)"
+            noun="logo"
             kind="skill_logo"
             value={field.value}
             onChange={field.onChange}
@@ -116,14 +117,14 @@ export function CategoryPanel({ category, onClose }: { category: SkillCategory |
       {
         invalidate: [keys.categories, keys.skills],
         onFieldErrors: fieldErrorSetter(setError, ["name"] as const),
-        conflictMessage: "A category with this name already exists.",
+        conflictMessage: "A label with this name already exists.",
       },
     );
     if (result.ok) onClose();
   });
 
   return (
-    <Panel open title="Category" onClose={onClose} onSubmit={submit} saving={formState.isSubmitting}>
+    <Panel open title="Label (internal)" onClose={onClose} onSubmit={submit} saving={formState.isSubmitting}>
       <TextField
         label="Name"
         maxLength={40}

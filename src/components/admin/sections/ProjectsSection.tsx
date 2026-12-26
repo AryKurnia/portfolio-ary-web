@@ -34,8 +34,8 @@ export function ProjectsSection() {
           renderItem={(p, grip) => (
             <ListItem
               title={p.title}
-              meta={p.description}
-              thumbnail={p.image}
+              meta={p.repo_url ? `Open source · ${p.description}` : p.description}
+              thumbnail={p.images[0] ?? p.image}
               draft={!p.is_published}
               grip={grip}
               onEdit={() => setPanel({ project: p })}
