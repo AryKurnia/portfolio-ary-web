@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ArrowRightIcon, CloseIcon } from "@/components/icons";
 import { BrandLockup } from "@/components/ui/BrandLockup";
 import { NavLink } from "@/components/ui/NavLink";
@@ -118,9 +118,33 @@ export function SiteHeader({
   const navIndicatorRef = useRef<HTMLSpanElement>(null);
   useNavIndicator(active, navListRef, navIndicatorRef);
   const [scrolled, setScrolled] = useState(false);
-  const [open, setOpen] = useState(false);
-  const menuButton = useRef<HTMLButtonElement>(null);
+  const [drawerPhase, setDrawerPhase] = useState<"closed" | "opening" | "open" | "closing">("closed");
+  const isDrawerMounted = drawerPhase !== "closed";
+  const isDrawerOpen = drawerPhase === "open";
+  const isDrawerClosing = drawerPhase === "closing";
+  const isDrawerExpanded = drawerPhase === "opening" || drawerPhase === "open";
+  const triggerRef = useRef<HTMLButtonElement | null>(null);
   const panel = useRef<HTMLDivElement>(null);
+  const raf1Ref = useRef<number | null>(null);
+  const raf2Ref = useRef<number | null>(null);
+  const closeTimerRef = useRef<number | null>(null);
+
+  const clearDrawerTimers = useCallback(() => {
+    if (raf1Ref.current !== null) {
+      window.cancelAnimationFrame(raf1Ref.current);
+      raf1Ref.current = null;
+    }
+    if (raf2Ref.current !== null) {
+      window.cancelAnimationFrame(raf2Ref.current);
+      raf2Ref.current = null;
+    }
+    if (closeTimerRef.current !== null) {
+      window.clearTimeout(closeTimerRef.current);
+      closeTimerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => clearDrawerTimers, [clearDrawerTimers]);
 
   useEffect(() => {
     function onScroll() {
@@ -131,28 +155,70 @@ export function SiteHeader({
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
+  const openDrawer = useCallback(
+    (trigger?: HTMLButtonElement | null) => {
+      clearDrawerTimers();
+      triggerRef.current = trigger ?? null;
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setDrawerPhase("open");
+        return;
+      }
+      if (drawerPhase === "closing") {
+        raf1Ref.current = window.requestAnimationFrame(() => {
+          raf1Ref.current = null;
+          setDrawerPhase("open");
+        });
+        return;
+      }
+      setDrawerPhase("opening");
+      raf1Ref.current = window.requestAnimationFrame(() => {
+        raf1Ref.current = null;
+        raf2Ref.current = window.requestAnimationFrame(() => {
+          raf2Ref.current = null;
+          setDrawerPhase("open");
+        });
+      });
+    },
+    [clearDrawerTimers, drawerPhase],
+  );
+
+  const closeDrawer = useCallback(
+    (restoreFocus = true) => {
+      if (drawerPhase === "closed" || drawerPhase === "closing") return;
+      clearDrawerTimers();
+      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        setDrawerPhase("closed");
+        if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
+        return;
+      }
+      setDrawerPhase("closing");
+      closeTimerRef.current = window.setTimeout(() => {
+        closeTimerRef.current = null;
+        setDrawerPhase("closed");
+        if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
+      }, 260);
+    },
+    [clearDrawerTimers, drawerPhase],
+  );
+
   useEffect(() => {
-    if (!open) return;
+    if (!isDrawerMounted) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
-    panel.current?.querySelector<HTMLElement>("a, button")?.focus();
     function onKey(e: KeyboardEvent) {
-      if (e.key === "Escape") {
-        setOpen(false);
-        menuButton.current?.focus();
-      }
+      if (e.key === "Escape") closeDrawer(true);
     }
     document.addEventListener("keydown", onKey);
     return () => {
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
     };
-  }, [open]);
+  }, [isDrawerMounted, closeDrawer]);
 
-  function close() {
-    setOpen(false);
-    menuButton.current?.focus();
-  }
+  useEffect(() => {
+    if (drawerPhase !== "open") return;
+    panel.current?.querySelector<HTMLElement>("a, button")?.focus({ preventScroll: true });
+  }, [drawerPhase]);
 
   return (
     <>
@@ -168,12 +234,11 @@ export function SiteHeader({
         <div className="mx-auto flex h-16 max-w-[1366px] items-center justify-between px-6 tablet:h-[70px] tablet:px-10 desktop:px-30">
           <div className="flex items-center gap-2">
             <button
-              ref={menuButton}
               type="button"
               aria-label="Open menu"
-              aria-expanded={open}
+              aria-expanded={isDrawerExpanded}
               aria-controls="mobile-menu"
-              onClick={() => setOpen(true)}
+              onClick={(e) => openDrawer(e.currentTarget)}
               className="-ml-2 flex size-11 cursor-pointer items-center justify-center rounded-sm text-icon transition-[background-color,transform,scale] duration-150 hover:bg-surface active:scale-95 tablet:hidden"
             >
               <HamburgerIcon />
@@ -207,9 +272,9 @@ export function SiteHeader({
             <button
               type="button"
               aria-label="Open menu"
-              aria-expanded={open}
+              aria-expanded={isDrawerExpanded}
               aria-controls="mobile-menu"
-              onClick={() => setOpen(true)}
+              onClick={(e) => openDrawer(e.currentTarget)}
               className="hidden size-11 -mr-2 cursor-pointer items-center justify-center rounded-sm text-icon transition-[background-color,transform,scale] duration-150 hover:bg-surface active:scale-95 tablet:flex"
             >
               <HamburgerIcon />
@@ -218,11 +283,17 @@ export function SiteHeader({
         </div>
       </header>
 
-      {open && (
+      {isDrawerMounted && (
         <div className="fixed inset-0 z-50 desktop:hidden">
           <div
-            className="absolute inset-0 animate-fade-in bg-black/60"
-            onClick={close}
+            className={cn(
+              "absolute inset-0 bg-black/60 transition-opacity will-change-[opacity]",
+              isDrawerClosing
+                ? "pointer-events-none duration-[240ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
+                : "duration-300 ease-out",
+              isDrawerOpen ? "opacity-100" : "opacity-0",
+            )}
+            onClick={() => closeDrawer(true)}
             aria-hidden
           />
           <div
@@ -232,8 +303,14 @@ export function SiteHeader({
             aria-modal="true"
             aria-label="Menu"
             className={cn(
-              "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-32px)] flex-col border-r border-subtle bg-page shadow-menu animate-fade-in",
+              "fixed inset-y-0 left-0 z-50 flex w-[300px] max-w-[calc(100vw-32px)] flex-col border-r border-subtle bg-page shadow-menu transition-[transform] will-change-transform",
               "tablet:right-0 tablet:left-auto tablet:border-r-0 tablet:border-l",
+              isDrawerClosing
+                ? "pointer-events-none duration-[240ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
+                : "duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]",
+              isDrawerOpen
+                ? "[transform:translate3d(0,0,0)]"
+                : "[transform:translate3d(-100%,0,0)] tablet:[transform:translate3d(100%,0,0)]",
             )}
           >
             <div className="relative flex items-center justify-center border-b border-subtle px-4 py-3">
@@ -250,7 +327,7 @@ export function SiteHeader({
               <button
                 type="button"
                 aria-label="Close menu"
-                onClick={close}
+                onClick={() => closeDrawer(true)}
                 className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-subtle text-icon transition-[background-color,transform,scale] duration-150 hover:bg-surface active:scale-95"
               >
                 <CloseIcon size={16} />
@@ -268,7 +345,7 @@ export function SiteHeader({
                         <a
                           href={`#${id}`}
                           aria-current={isActive ? "location" : undefined}
-                          onClick={() => setOpen(false)}
+                          onClick={() => closeDrawer(false)}
                           className={cn(
                             "flex h-11 items-center justify-between rounded-sm px-3 text-body transition-colors",
                             isActive
@@ -292,7 +369,7 @@ export function SiteHeader({
               <Link
                 href="/projects"
                 onClick={() => {
-                  setOpen(false);
+                  closeDrawer(false);
                   trackEvent({
                     type: "project_archive",
                     path: window.location.pathname,
