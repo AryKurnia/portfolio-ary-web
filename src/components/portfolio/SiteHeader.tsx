@@ -179,8 +179,7 @@ export function SiteHeader({
               <HamburgerIcon />
             </button>
             <a href="#home" aria-label={name} className="rounded-sm transition-opacity hover:opacity-85">
-              <BrandLockup name={name} showName={false} className="tablet:hidden" />
-              <BrandLockup name={name} className="hidden tablet:inline-flex" />
+              <BrandLockup name={name} nameClassName="hidden tablet:inline" />
             </a>
           </div>
 

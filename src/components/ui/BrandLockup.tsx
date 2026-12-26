@@ -44,16 +44,18 @@ export function BrandLockup({
   showName = true,
   size = 32,
   className,
+  nameClassName,
 }: {
   name?: string;
   showName?: boolean;
   size?: number;
   className?: string;
+  nameClassName?: string;
 }) {
   return (
     <span className={cn("inline-flex items-center gap-2.5 text-fg", className)}>
       <BrandMark size={size} className="text-icon" />
-      {showName && <span className="text-title">{name}</span>}
+      {showName && <span className={cn("text-title", nameClassName)}>{name}</span>}
     </span>
   );
 }

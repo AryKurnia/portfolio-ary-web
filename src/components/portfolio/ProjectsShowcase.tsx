@@ -198,22 +198,22 @@ export function HomeProjectsSection({
       </ul>
 
       {hasMore && (
-        <ButtonLink
-          href="/projects"
-          size="sm"
-          icon={<ArrowRightIcon />}
-          data-reveal=""
-          className="mt-10 hidden tablet:inline-flex"
-          onClick={() =>
-            trackEvent({
-              type: "project_archive",
-              path: window.location.pathname,
-              target: "home-desktop",
-            })
-          }
-        >
-          See all projects
-        </ButtonLink>
+        <div className="mt-10 hidden tablet:block" data-reveal="">
+          <ButtonLink
+            href="/projects"
+            size="sm"
+            icon={<ArrowRightIcon />}
+            onClick={() =>
+              trackEvent({
+                type: "project_archive",
+                path: window.location.pathname,
+                target: "home-desktop",
+              })
+            }
+          >
+            See all projects
+          </ButtonLink>
+        </div>
       )}
 
       {viewer.active && (

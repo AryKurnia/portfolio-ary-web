@@ -187,16 +187,17 @@ function CertificateViewer({ certificate: c, onClose }: { certificate: PublicCer
             </p>
           </div>
           <div className="flex shrink-0 items-center gap-3">
-            <ButtonLink
-              href={file.url}
-              size="sm"
-              target="_blank"
-              rel="noopener noreferrer"
-              icon={<ArrowRightIcon />}
-              className="hidden tablet:inline-flex"
-            >
-              Open original
-            </ButtonLink>
+            <span className="hidden tablet:inline-flex">
+              <ButtonLink
+                href={file.url}
+                size="sm"
+                target="_blank"
+                rel="noopener noreferrer"
+                icon={<ArrowRightIcon />}
+              >
+                Open original
+              </ButtonLink>
+            </span>
             <button
               type="button"
               aria-label="Close"
