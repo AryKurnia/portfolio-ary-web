@@ -7,139 +7,180 @@ import type { PublicProfile, PublicSocialLink } from "@/lib/api/types";
 
 /**
  * Kartu terminal `$ whoami` / `profile.png — arykurnia` dengan aksen tombol PS
- * (`△ ◯ × □` + gelombang) dan gradasi halus di tepi bawah foto profil.
+ * (`△ ◯ × □` + gelombang halus) dan sorot radial + gradasi bawah sesuai FigCraft.
  */
 function HeroTerminalCard({ profile }: { profile: PublicProfile }) {
   const hasStatusBar = Boolean(profile.role_badge || profile.location);
 
   return (
     <div className="relative w-full max-w-[380px]">
-      {/* Kotak outline dekoratif di belakang sudut kanan atas kartu */}
+      {/* Top-right □ trio */}
       <div
         aria-hidden
-        className="pointer-events-none absolute -top-5 -right-5 size-16 rounded-[2px] border border-subtle/80"
+        className="pointer-events-none absolute -top-4 -right-6 z-0 size-[80px] rounded-xl border border-icon-muted/45"
       />
-
-      {/* Aksen monokrom tombol PS yang melintasi tepi kartu (sesuai frame FigCraft) */}
-      <svg
+      <div
         aria-hidden
-        width="16"
-        height="16"
-        viewBox="0 0 16 16"
-        fill="none"
-        className="pointer-events-none absolute top-14 -left-2.5 z-10 text-icon"
-      >
-        <polygon points="8,1.5 14.5,13 1.5,13" fill="currentColor" />
-        <polygon
-          points="9,3.5 14.5,14 3.5,14"
-          stroke="currentColor"
-          strokeWidth="0.75"
-          opacity="0.35"
-        />
-      </svg>
-
+        className="pointer-events-none absolute -top-7 -right-4 z-0 size-[44px] rounded-md border border-dashed border-icon-muted/45"
+      />
       <span
         aria-hidden
-        className="pointer-events-none absolute top-12 -right-1.5 z-10 size-2.5 bg-icon"
+        className="pointer-events-none absolute top-[52px] -right-[22px] z-10 size-2.5 rounded-[2px] bg-icon"
       />
 
+      {/* Top-left △ pair: outline di belakang kartu (z-0), solid kecil di depan tepi (z-10) */}
+      <svg
+        aria-hidden
+        width="40"
+        height="40"
+        viewBox="0 0 40 40"
+        fill="none"
+        className="pointer-events-none absolute top-10 -left-8 z-0 text-icon"
+      >
+        <polygon
+          points="28,3 36,33 4,25"
+          stroke="currentColor"
+          strokeWidth="1.2"
+          opacity="0.4"
+          fill="none"
+        />
+      </svg>
       <svg
         aria-hidden
         width="20"
-        height="22"
-        viewBox="0 0 20 22"
+        height="20"
+        viewBox="0 0 20 20"
         fill="none"
-        className="pointer-events-none absolute top-1/2 -right-2.5 z-10 -translate-y-1/2 text-icon"
+        className="pointer-events-none absolute top-[78px] -left-3.5 z-10 text-icon"
+      >
+        <polygon points="4,2 18,10 1,18" fill="currentColor" />
+      </svg>
+
+      {/* Right-middle × pair */}
+      <svg
+        aria-hidden
+        width="24"
+        height="36"
+        viewBox="0 0 24 36"
+        fill="none"
+        className="pointer-events-none absolute top-[52%] -right-7 z-10 text-icon"
       >
         <path
-          d="M2 2L14 14M14 2L2 14"
+          d="M2 2L18 18M18 2L2 18"
           stroke="currentColor"
           strokeWidth="1.5"
           strokeLinecap="round"
         />
         <path
-          d="M11 12L18 19M18 12L11 19"
+          d="M14 24L22 32M22 24L14 32"
           stroke="currentColor"
-          strokeWidth="1"
+          strokeWidth="1.2"
           strokeLinecap="round"
           opacity="0.45"
         />
       </svg>
 
+      {/* Bottom-right ◯ double ring (transparan) */}
       <span
         aria-hidden
-        className="pointer-events-none absolute -right-2.5 bottom-7 z-10 flex size-[22px] items-center justify-center rounded-full border border-icon-muted/40 bg-page"
+        className={`pointer-events-none absolute -right-[18px] z-10 flex size-9 items-center justify-center rounded-full border border-icon-muted/50 ${
+          hasStatusBar ? "bottom-14" : "bottom-5"
+        }`}
       >
-        <span className="size-3 rounded-full border border-icon" />
+        <span className="size-[18px] rounded-full border-[1.5px] border-icon" />
       </span>
 
+      {/* Bottom-left smooth double sine wave */}
       <svg
         aria-hidden
-        width="56"
-        height="18"
-        viewBox="0 0 56 18"
+        width="112"
+        height="28"
+        viewBox="0 0 112 28"
         fill="none"
-        className="pointer-events-none absolute bottom-12 -left-5 z-10 text-icon"
+        className={`pointer-events-none absolute -left-9 z-10 text-icon ${
+          hasStatusBar ? "bottom-[72px]" : "bottom-8"
+        }`}
       >
         <path
-          d="M1 7l5.5-5L12 7l5.5-5L23 7l5.5-5L34 7l5.5-5L45 7l5.5-5L55 6"
+          d="M1 9 C 11 0, 21 0, 31 9 S 51 18, 61 9 S 81 0, 91 9 S 105 16, 111 11"
           stroke="currentColor"
-          strokeWidth="1.3"
+          strokeWidth="1.5"
           strokeLinecap="round"
-          strokeLinejoin="round"
           opacity="0.85"
         />
         <path
-          d="M1 14l5.5-5L12 14l5.5-5L23 14l5.5-5L34 14l5.5-5L45 14l5.5-5L55 13"
+          d="M1 19 C 11 10, 21 10, 31 19 S 51 28, 61 19 S 81 10, 91 19 S 105 26, 111 21"
           stroke="currentColor"
-          strokeWidth="1"
+          strokeWidth="1.2"
           strokeLinecap="round"
-          strokeLinejoin="round"
-          opacity="0.35"
+          opacity="0.38"
         />
       </svg>
 
-      <div className="relative z-[1] overflow-hidden rounded-md border border-subtle bg-section">
-        <div className="relative flex items-center justify-center border-b border-subtle bg-section px-4 py-2.5">
+      {/* Terminal Card */}
+      <div className="relative z-[1] overflow-hidden rounded-lg border border-subtle bg-page shadow-[0_24px_60px_rgba(0,0,0,0.45)] light:shadow-[0_18px_45px_rgba(0,0,0,0.12)]">
+        <div className="relative flex items-center justify-center border-b border-subtle bg-page px-4 py-3">
           <div className="absolute left-4 flex items-center gap-1.5" aria-hidden>
-            <span className="size-2 rounded-full bg-icon-muted/50" />
-            <span className="size-2 rounded-full bg-icon-muted/50" />
-            <span className="size-2 rounded-full bg-icon-muted/50" />
+            <span className="size-2.5 rounded-full bg-icon-muted/70" />
+            <span className="size-2.5 rounded-full bg-icon-muted/70" />
+            <span className="size-2.5 rounded-full bg-icon-muted/70" />
           </div>
-          <span className="truncate text-caption text-muted">profile.png — arykurnia</span>
+          <span className="truncate text-[13px] text-fg/90">profile.png — arykurnia</span>
         </div>
 
-        <div className="relative aspect-[1/1.05] w-full overflow-hidden bg-page">
+        <div className="relative aspect-[380/415] w-full overflow-hidden bg-page">
+          {/* Sorot radial lembut di belakang foto */}
+          <div
+            aria-hidden
+            className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_40%,rgba(255,255,255,0.16)_0%,rgba(255,255,255,0.05)_38%,transparent_70%)] light:bg-[radial-gradient(circle_at_50%_40%,rgba(0,0,0,0.07)_0%,transparent_70%)]"
+          />
+
+          {/* 3 kurva gelombang halus di belakang bagian bawah foto */}
           <svg
-            viewBox="0 0 380 400"
+            viewBox="0 0 380 415"
             fill="none"
             preserveAspectRatio="none"
             aria-hidden
-            className="pointer-events-none absolute inset-0 size-full text-icon-muted opacity-[0.12]"
+            className="pointer-events-none absolute inset-0 size-full text-icon-muted opacity-[0.16]"
           >
-            <path d="M-10 210c65-36 130 36 195 0s130 36 205 0" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M-10 250c65-36 130 36 195 0s130 36 205 0" stroke="currentColor" strokeWidth="1.2" />
-            <path d="M-10 290c65-36 130 36 195 0s130 36 205 0" stroke="currentColor" strokeWidth="1.2" />
+            <path
+              d="M-10 272 C 55 242, 120 302, 190 272 S 325 242, 390 272"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M-10 309 C 55 279, 120 339, 190 309 S 325 279, 390 309"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            />
+            <path
+              d="M-10 346 C 55 316, 120 376, 190 346 S 325 316, 390 346"
+              stroke="currentColor"
+              strokeWidth="1.2"
+            />
           </svg>
+
           {profile.photo && (
             <ApiImage
               image={profile.photo}
               alt="Ary Kurnia"
-              sizes="(min-width: 768px) 360px, 0px"
+              sizes="(min-width: 768px) 380px, 0px"
               priority
-              className="relative z-[1] size-full animate-fade-slow bg-transparent object-contain object-bottom [animation-delay:250ms]"
+              className="absolute inset-x-0 bottom-0 z-[1] h-[86%] w-full animate-fade-slow bg-transparent object-contain object-bottom [animation-delay:250ms]"
             />
           )}
+
+          {/* Gradasi halus tipis di tepi bawah agar menyatu dengan status bar */}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-section via-section/70 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-8 bg-gradient-to-t from-page/80 to-transparent"
           />
         </div>
 
         {hasStatusBar && (
-          <div className="flex items-center justify-between gap-4 border-t border-subtle bg-section px-4 py-2.5 text-caption text-muted">
-            <span className="truncate">{profile.role_badge ?? ""}</span>
-            <span className="shrink-0">{profile.location ?? ""}</span>
+          <div className="flex items-center justify-between gap-4 border-t border-subtle bg-page px-5 py-3 text-[13px]">
+            <span className="truncate font-normal text-fg">{profile.role_badge ?? ""}</span>
+            <span className="shrink-0 text-muted">{profile.location ?? ""}</span>
           </div>
         )}
       </div>
@@ -174,7 +215,7 @@ export function Hero({
             <ButtonLink
               href="#project"
               variant="filled"
-              size="sm"
+              size="lg"
               icon={<ArrowRightIcon />}
               className="w-full tablet:w-auto"
             >
@@ -183,7 +224,7 @@ export function Hero({
             <ButtonLink
               href="#contact-me"
               variant="outline"
-              size="sm"
+              size="lg"
               className="w-full tablet:w-auto"
             >
               Contact me
