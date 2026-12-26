@@ -8,7 +8,7 @@ import type { PaginationMeta, Portfolio, PublicProject } from "./types";
  * Data publik untuk Server Components (SSR/ISR).
  * Server memperbarui cache tiap 60 dtk (sama dengan `max-age=60` API). `stale` 300 dtk
  * adalah batas minimum agar data boleh masuk App Shell (navigasi instan). Tag `portfolio`
- * disiapkan untuk revalidasi on-demand setelah admin menyimpan (milestone M7).
+ * dipakai untuk revalidasi on-demand setelah admin menyimpan.
  */
 async function getJson<T>(path: string): Promise<T> {
   const res = await fetch(`${SERVER_API_URL}${path}`, {

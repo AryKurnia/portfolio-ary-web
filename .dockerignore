@@ -11,10 +11,6 @@ npm-debug.log*
 .env.*
 !.env.example
 
-# Bahan desain (FigCraft, render PNG) tidak dibutuhkan untuk build.
-frontend-handoff/design
-frontend-handoff/.mcp.json
-
 Dockerfile
 docker-compose.yml
 .dockerignore

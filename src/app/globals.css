@@ -108,23 +108,18 @@
   --animate-cursor: cursor 1.06s steps(1) infinite;
   --animate-panel-in: panel-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   --animate-fade-in: fade-in 0.2s ease-out;
-  --animate-fade-out: fade-out 0.18s ease-in forwards;
   --animate-sheet-in: sheet-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
   /* Masuk halaman (hero): naik 12 px + fade, sekali. `both` = tersembunyi sampai giliran (delay). */
   --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
   --animate-fade-slow: fade-in 0.9s ease-out both;
-  /* Lightbox sertifikat & Project Viewer: membesar/mengecil halus sambil memudar. */
+  /* Dialog / lightbox: membesar halus sambil memudar. */
   --animate-zoom-in: zoom-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
-  --animate-zoom-out: zoom-out 0.18s cubic-bezier(0.4, 0, 1, 1) forwards;
 
   @keyframes panel-in {
     from { transform: translateX(100%); }
   }
   @keyframes zoom-in {
     from { opacity: 0; transform: scale(0.96); }
-  }
-  @keyframes zoom-out {
-    to { opacity: 0; transform: scale(0.96); }
   }
   @keyframes rise {
     from { opacity: 0; transform: translateY(12px); }
@@ -134,9 +129,6 @@
   }
   @keyframes fade-in {
     from { opacity: 0; }
-  }
-  @keyframes fade-out {
-    to { opacity: 0; }
   }
 
   @keyframes pulse {
