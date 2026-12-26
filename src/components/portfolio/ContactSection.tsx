@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { ArrowRightIcon, CheckIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
 import { SocialLinks } from "@/components/ui/SocialLinks";
+import { trackEvent } from "@/lib/api/analytics";
 import type { PublicSocialLink } from "@/lib/api/types";
 
 /**
@@ -42,6 +43,11 @@ export function ContactSection({
         document.body.removeChild(ta);
       }
       setCopied(true);
+      trackEvent({
+        type: "contact_email",
+        path: window.location.pathname,
+        target: "copy",
+      });
       if (timerRef.current !== null) window.clearTimeout(timerRef.current);
       timerRef.current = window.setTimeout(() => setCopied(false), 2000);
     } catch {
@@ -69,6 +75,13 @@ export function ContactSection({
               size="sm"
               icon={<ArrowRightIcon />}
               className="w-full tablet:w-auto"
+              onClick={() =>
+                trackEvent({
+                  type: "contact_email",
+                  path: window.location.pathname,
+                  target: "mailto",
+                })
+              }
             >
               Email me
             </ButtonLink>

@@ -1,19 +1,17 @@
 import { Suspense } from "react";
 import { io } from "next/cache";
-import { ArrowRightIcon } from "@/components/icons";
 import { CertificateList } from "@/components/portfolio/Certificates";
 import { ContactSection } from "@/components/portfolio/ContactSection";
 import { ExperienceColumn } from "@/components/portfolio/ExperienceColumn";
 import { Hero } from "@/components/portfolio/Hero";
-import { ProjectCard } from "@/components/portfolio/ProjectCard";
-import { ProjectCarousel } from "@/components/portfolio/ProjectCarousel";
+import { PageViewTracker } from "@/components/portfolio/PageViewTracker";
+import { HomeProjectsSection } from "@/components/portfolio/ProjectsShowcase";
 import { Section } from "@/components/portfolio/Section";
 import { ScrollReveal } from "@/components/portfolio/ScrollReveal";
 import { SECTIONS } from "@/components/portfolio/sections";
 import { SiteFooter } from "@/components/portfolio/SiteFooter";
 import { SiteHeader } from "@/components/portfolio/SiteHeader";
 import { SkillChip } from "@/components/portfolio/SkillChip";
-import { ButtonLink } from "@/components/ui/Button";
 import { getPortfolio } from "@/lib/api/public";
 
 const SITE_NAME = "Ary Kurnia";
@@ -48,45 +46,11 @@ async function PortfolioHome() {
         </Section>
 
         <Section id="project" tone="secondary" intro={profile.project_intro} staggerChildren>
-          {projects.items.length === 0 ? (
-            <p className="rounded-md border border-dashed border-subtle px-6 py-10 text-center text-body-sm text-muted">
-              No projects yet.
-            </p>
-          ) : (
-            <>
-              <div className="tablet:hidden" data-reveal="">
-                <ProjectCarousel
-                  projects={projects.items}
-                  trailing={
-                    projects.has_more && (
-                      <ButtonLink href="/projects" size="sm" icon={<ArrowRightIcon />}>
-                        See all
-                      </ButtonLink>
-                    )
-                  }
-                />
-              </div>
-              <ul className="hidden grid-cols-2 gap-6 tablet:grid desktop:grid-cols-3">
-                {projects.items.map((p, i) => (
-                  // stagger per baris (kartu ke-1/2/3 = 0/70/140 ms)
-                  <li key={p.id} data-reveal="" style={{ "--reveal-i": i % 3 } as React.CSSProperties}>
-                    <ProjectCard project={p} className="h-full" />
-                  </li>
-                ))}
-              </ul>
-              {projects.has_more && (
-                <ButtonLink
-                  href="/projects"
-                  size="sm"
-                  icon={<ArrowRightIcon />}
-                  data-reveal=""
-                  className="mt-10 hidden tablet:inline-flex"
-                >
-                  See all projects
-                </ButtonLink>
-              )}
-            </>
-          )}
+          <HomeProjectsSection
+            projects={projects.items}
+            hasMore={projects.has_more}
+            skills={skills}
+          />
         </Section>
 
         <Section id="experience" tone="primary">
@@ -107,6 +71,9 @@ async function PortfolioHome() {
         </Section>
       </main>
       <SiteFooter />
+      <Suspense>
+        <PageViewTracker />
+      </Suspense>
       <ScrollReveal />
     </>
   );

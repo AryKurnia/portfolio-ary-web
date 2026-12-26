@@ -1,7 +1,10 @@
 import type { Metadata } from "next";
-import { io } from "next/cache";
+import Link from "next/link";
 import { Suspense } from "react";
-import { ProjectCard, ProjectCardSkeleton } from "@/components/portfolio/ProjectCard";
+import { io } from "next/cache";
+import { PageViewTracker } from "@/components/portfolio/PageViewTracker";
+import { ProjectCardSkeleton } from "@/components/portfolio/ProjectCard";
+import { ArchiveProjectsGrid } from "@/components/portfolio/ProjectsShowcase";
 import { SiteFooter } from "@/components/portfolio/SiteFooter";
 import { TopBar } from "@/components/portfolio/TopBar";
 import { BackLink } from "@/components/ui/BackLink";
@@ -9,7 +12,14 @@ import { ErrorState } from "@/components/ui/ErrorState";
 import { Pagination } from "@/components/ui/Pagination";
 import { RetryButton } from "@/components/ui/RetryButton";
 import { Skeleton } from "@/components/ui/Skeleton";
-import { getPortfolio, getProjects, PROJECTS_PER_PAGE } from "@/lib/api/public";
+import {
+  getPortfolio,
+  getProjects,
+  PROJECTS_PER_PAGE,
+  type ProjectFilterType,
+} from "@/lib/api/public";
+import type { PublicSkill } from "@/lib/api/types";
+import { cn } from "@/lib/cn";
 
 export const metadata: Metadata = { title: "Projects" };
 
@@ -20,7 +30,18 @@ function parsePage(value: string | string[] | undefined) {
   return Number.isInteger(n) && n >= 1 ? n : 1;
 }
 
-const pageHref = (p: number) => (p === 1 ? "/projects" : `/projects?page=${p}`);
+function parseType(value: string | string[] | undefined): ProjectFilterType {
+  const raw = Array.isArray(value) ? value[0] : value;
+  return raw === "open-source" ? "open-source" : "all";
+}
+
+function pageHref(p: number, type: ProjectFilterType) {
+  const params = new URLSearchParams();
+  if (type === "open-source") params.set("type", "open-source");
+  if (p > 1) params.set("page", String(p));
+  const qs = params.toString();
+  return qs ? `/projects?${qs}` : "/projects";
+}
 
 const grid = "grid grid-cols-1 gap-4 tablet:grid-cols-2 tablet:gap-6 desktop:grid-cols-3";
 
@@ -41,12 +62,32 @@ async function Intro() {
   );
 }
 
-/** Daftar project per halaman (`GET /projects?page&limit=12`), bergantung `?page`. */
-async function ProjectList({ searchParams }: { searchParams: PageProps<"/projects">["searchParams"] }) {
-  const page = parsePage((await searchParams).page);
+/** Daftar project per halaman (`GET /projects?page&limit=12&type=`), bergantung `?page` & `?type`. */
+async function ProjectList({
+  searchParams,
+}: {
+  searchParams: PageProps<"/projects">["searchParams"];
+}) {
+  const resolved = await searchParams;
+  const page = parsePage(resolved.page);
+  const type = parseType(resolved.type);
+
   let result;
+  let allTotal = 0;
+  let openSourceTotal = 0;
+  let skills: PublicSkill[] = [];
+
   try {
-    result = await getProjects(page);
+    const [current, allCount, openSourceCount, portfolio] = await Promise.all([
+      getProjects(page, type),
+      type === "all" && page === 1 ? Promise.resolve(null) : getProjects(1, "all"),
+      type === "open-source" && page === 1 ? Promise.resolve(null) : getProjects(1, "open-source"),
+      getPortfolio().catch(() => null),
+    ]);
+    result = current;
+    allTotal = allCount ? allCount.meta.total : current.meta.total;
+    openSourceTotal = openSourceCount ? openSourceCount.meta.total : current.meta.total;
+    skills = portfolio?.skills ?? [];
   } catch {
     return (
       <ErrorState
@@ -65,21 +106,53 @@ async function ProjectList({ searchParams }: { searchParams: PageProps<"/project
       <p className="mt-4 text-caption text-muted">
         {meta.total} {meta.total === 1 ? "project" : "projects"}
       </p>
+
+      <nav aria-label="Filter projects" className="mt-4 flex flex-wrap items-center gap-2">
+        <Link
+          href="/projects"
+          aria-current={type === "all" ? "page" : undefined}
+          className={cn(
+            "inline-flex h-9 items-center rounded-sm px-3 text-label transition-colors",
+            type === "all"
+              ? "bg-surface font-bold text-fg"
+              : "text-muted hover:bg-surface hover:text-fg",
+          )}
+        >
+          All · {allTotal}
+        </Link>
+        <Link
+          href="/projects?type=open-source"
+          aria-current={type === "open-source" ? "page" : undefined}
+          className={cn(
+            "inline-flex h-9 items-center rounded-sm px-3 text-label transition-colors",
+            type === "open-source"
+              ? "bg-surface font-bold text-fg"
+              : "text-muted hover:bg-surface hover:text-fg",
+          )}
+        >
+          Open source · {openSourceTotal}
+        </Link>
+      </nav>
+
       {data.length === 0 ? (
         <p className="mt-8 rounded-md border border-dashed border-subtle px-6 py-10 text-center text-body-sm text-muted tablet:mt-10">
-          {meta.total === 0 ? "No projects yet." : "No projects on this page."}
+          {meta.total === 0
+            ? type === "open-source"
+              ? "No open source projects yet."
+              : "No projects yet."
+            : "No projects on this page."}
         </p>
       ) : (
-        <ul className={`mt-8 tablet:mt-10 ${grid}`}>
-          {data.map((p) => (
-            <li key={p.id}>
-              <ProjectCard project={p} className="h-full" />
-            </li>
-          ))}
-        </ul>
+        <ArchiveProjectsGrid projects={data} skills={skills} />
       )}
+
       {meta.total > PROJECTS_PER_PAGE && (
-        <Pagination page={page} totalPages={totalPages} href={pageHref} className="mt-6 tablet:mt-10" />
+        <Pagination
+          page={page}
+          totalPages={totalPages}
+          href={(p) => pageHref(p, type)}
+          className="mt-6 tablet:mt-10"
+        />
       )}
     </>
   );
@@ -114,6 +187,9 @@ export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
           <ProjectList searchParams={searchParams} />
         </Suspense>
       </main>
+      <Suspense>
+        <PageViewTracker />
+      </Suspense>
       <SiteFooter />
     </div>
   );

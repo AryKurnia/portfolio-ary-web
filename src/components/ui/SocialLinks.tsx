@@ -1,3 +1,5 @@
+"use client";
+
 import type { ComponentType } from "react";
 import {
   SocialDiscordIcon,
@@ -8,6 +10,7 @@ import {
   SocialOtherIcon,
   SocialXIcon,
 } from "@/components/icons";
+import { trackEvent } from "@/lib/api/analytics";
 import type { PublicSocialLink, SocialPlatform } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
@@ -46,6 +49,13 @@ export function SocialLinks({
               target="_blank"
               rel="noopener noreferrer"
               aria-label={variant === "icon" ? link.label : undefined}
+              onClick={() =>
+                trackEvent({
+                  type: "contact_social",
+                  path: window.location.pathname,
+                  target: link.platform,
+                })
+              }
               className={cn(
                 "flex items-center text-icon transition-opacity",
                 variant === "icon"

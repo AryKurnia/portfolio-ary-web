@@ -7,6 +7,7 @@ import { BrandLockup } from "@/components/ui/BrandLockup";
 import { NavLink } from "@/components/ui/NavLink";
 import { SocialLinks } from "@/components/ui/SocialLinks";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { trackEvent } from "@/lib/api/analytics";
 import type { PublicSocialLink } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 import { SectionRail } from "./SectionRail";
@@ -291,7 +292,14 @@ export function SiteHeader({
             <div className="border-t border-subtle px-4 py-4">
               <Link
                 href="/projects"
-                onClick={() => setOpen(false)}
+                onClick={() => {
+                  setOpen(false);
+                  trackEvent({
+                    type: "project_archive",
+                    path: window.location.pathname,
+                    target: "drawer",
+                  });
+                }}
                 className="flex items-center justify-between rounded-sm py-2 text-body-sm text-fg transition-opacity hover:opacity-80"
               >
                 <span>See all projects</span>

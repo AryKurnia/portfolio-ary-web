@@ -27,9 +27,48 @@ const img = (n: number): Image => ({
 });
 
 const projects: PublicProject[] = [
-  { id: 1, title: "Nature Music App", description: "Elevate your fitness journey with AI🚀, Personalized workouts, real-time feedback, and more!", image: img(1), images: [img(1)], role: null, team: null, tech_stack: [], link_url: "https://example.com", repo_url: null, repo: null, show_button: true },
-  { id: 2, title: "FitAI Coach", description: "Elevate your fitness journey with AI🚀, Personalized workouts, real-time feedback, and more!", image: img(2), images: [img(2)], role: null, team: null, tech_stack: [], link_url: "https://example.com", repo_url: null, repo: null, show_button: true },
-  { id: 3, title: "Personal Portfolio", description: "I can create UI mockups for you as well as websites, mobile apps, POS, dashboards and more.", image: img(3), images: [img(3)], role: null, team: null, tech_stack: [], link_url: null, repo_url: null, repo: null, show_button: false },
+  {
+    id: 1,
+    title: "Nature Music App",
+    description: "Relaxing ambient soundscapes with customizable nature mixes, sleep timer, and offline playback.",
+    image: img(1),
+    images: [img(1)],
+    role: "Full-stack",
+    team: "solo",
+    tech_stack: ["TypeScript", "Next.js", "Tailwind"],
+    link_url: "https://example.com",
+    repo_url: "https://github.com/example/nature-music",
+    repo: { language: "TypeScript", stars: 12, license: "MIT", archived: false, synced_at: "2026-12-24T00:00:00.000Z" },
+    show_button: true,
+  },
+  {
+    id: 2,
+    title: "FitAI Coach",
+    description: "Elevate your fitness journey with AI, personalized workouts, real-time feedback, and more!",
+    image: img(2),
+    images: [img(2)],
+    role: null,
+    team: null,
+    tech_stack: [],
+    link_url: "https://example.com",
+    repo_url: null,
+    repo: null,
+    show_button: true,
+  },
+  {
+    id: 3,
+    title: "Personal Portfolio",
+    description: "Portfolio site + Content Manager (CMS), powered by its own REST API. Dark/Light theme, responsive, accessible.",
+    image: img(3),
+    images: [img(3)],
+    role: "Full-stack",
+    team: "solo",
+    tech_stack: ["Next.js", "TypeScript", "hapi", "MariaDB"],
+    link_url: null,
+    repo_url: "https://github.com/AryKurnia/portfolio-ary-web",
+    repo: { language: "TypeScript", stars: 0, license: "MIT", archived: false, synced_at: "2026-12-24T00:00:00.000Z" },
+    show_button: false,
+  },
 ];
 
 const group: PublicOrganization = {
