@@ -8,12 +8,14 @@ import { Skeleton } from "@/components/ui/Skeleton";
 import { useModal } from "@/components/ui/useModal";
 import type { PublicCertificate } from "@/lib/api/types";
 import { formatMonth } from "@/lib/format";
+import { PdfCanvasViewer } from "./PdfCanvasViewer";
 
 /**
  * Daftar `Certificate Item` (#certificates): desktop/tablet 2 kolom, mobile 1 kolom.
- * View: gambar & PDF → `Overlay/Certificate Viewer` (lightbox; PDF lewat penampil PDF bawaan
- * browser). Browser tanpa penampil PDF (`navigator.pdfViewerEnabled === false`, mis. Chrome
- * Android) → PDF dibuka di tab baru. Verify → `credential_url`.
+ * View: gambar & PDF → selalu membuka `Overlay/Certificate Viewer` di dalam halaman.
+ * Pada mobile / browser tanpa penampil PDF bawaan (`navigator.pdfViewerEnabled === false`),
+ * PDF dirender via canvas (`PdfCanvasViewer` + same-origin proxy `/certificates/[id]/file`)
+ * sehingga tidak pernah me-redirect ke link MinIO. Verify → `credential_url`.
  * `file == null` → tanpa View; `credential_url == null` → tanpa Verify.
  */
 export function CertificateList({ certificates }: { certificates: PublicCertificate[] }) {
@@ -43,14 +45,16 @@ const isPdfFile = (c: PublicCertificate) => c.file?.mime === "application/pdf";
 
 const noSubscribe = () => () => {};
 /**
- * Bisakah browser menampilkan PDF di dalam halaman? Hanya diketahui di klien; server (dan render
- * hidrasi pertama) menganggap bisa → tombol lightbox, lalu diganti tautan tab baru bila tidak.
+ * Gunakan renderer PDF canvas pada mobile (< 768 px) atau browser tanpa penampil PDF bawaan
+ * (mis. Chrome Android, Safari iOS, in-app browser).
  */
-function usePdfViewerEnabled() {
+function useUseCanvasPdf() {
   return useSyncExternalStore(
     noSubscribe,
-    () => navigator.pdfViewerEnabled !== false,
-    () => true,
+    () =>
+      navigator.pdfViewerEnabled === false ||
+      window.matchMedia("(max-width: 767px)").matches,
+    () => false,
   );
 }
 
@@ -60,8 +64,6 @@ function CertificateItem({ certificate: c, onView }: { certificate: PublicCertif
     c.credential_id && `ID ${c.credential_id}`,
     c.file && (c.file.mime === "application/pdf" ? "PDF" : "Image"),
   ].filter(Boolean);
-  const isPdf = isPdfFile(c);
-  const pdfViewer = usePdfViewerEnabled();
 
   return (
     <article>
@@ -74,22 +76,11 @@ function CertificateItem({ certificate: c, onView }: { certificate: PublicCertif
       </p>
       {(c.file || c.credential_url) && (
         <div className="mt-3 flex flex-wrap gap-2">
-          {c.file &&
-            (isPdf && !pdfViewer ? (
-              <ButtonLink
-                href={c.file.url}
-                size="sm"
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label={`View ${c.name} (PDF, opens in a new tab)`}
-              >
-                View
-              </ButtonLink>
-            ) : (
-              <Button size="sm" aria-haspopup="dialog" aria-label={`View ${c.name}`} onClick={onView}>
-                View
-              </Button>
-            ))}
+          {c.file && (
+            <Button size="sm" aria-haspopup="dialog" aria-label={`View ${c.name}`} onClick={onView}>
+              View
+            </Button>
+          )}
           {c.credential_url && (
             <ButtonLink
               href={c.credential_url}
@@ -146,8 +137,10 @@ function CertificateViewer({ certificate: c, onClose }: { certificate: PublicCer
   const ref = useModal<HTMLDivElement>(true, requestClose);
   const file = c.file!;
   const isPdf = isPdfFile(c);
+  const useCanvasPdf = useUseCanvasPdf();
   const [loaded, setLoaded] = useState(false);
   const isOpen = phase === "open";
+  const pdfSrc = file.url.startsWith("/") ? file.url : `/certificates/${c.id}/file`;
   return createPortal(
     <div className="tone-dark fixed inset-0 z-[60] flex items-center justify-center p-4 tablet:p-10">
       <div
@@ -210,19 +203,23 @@ function CertificateViewer({ certificate: c, onClose }: { certificate: PublicCer
           </div>
         </div>
         {isPdf ? (
-          <div className="relative h-[calc(100dvh-180px)] w-full overflow-hidden rounded-sm border border-subtle bg-section">
-            {!loaded && <Skeleton shape="block" className="absolute inset-4 tablet:inset-8" />}
-            <iframe
-              // Halaman selebar area, tanpa panel thumbnail (diabaikan browser yang tidak mendukung).
-              src={`${file.url}#navpanes=0&view=FitH`}
-              title={`Certificate: ${c.name}`}
-              onLoad={() => setLoaded(true)}
-              // Di luar urutan Tab: fokus di dalam penampil PDF tidak meneruskan Esc/Tab ke halaman.
-              // Tetap bisa digulir dengan mouse/sentuh; versi penuh lewat "Open original".
-              tabIndex={-1}
-              className="size-full border-0"
-            />
-          </div>
+          useCanvasPdf ? (
+            <PdfCanvasViewer src={pdfSrc} fallbackSrc={file.url} title={c.name} />
+          ) : (
+            <div className="relative h-[calc(100dvh-180px)] w-full overflow-hidden rounded-sm border border-subtle bg-section">
+              {!loaded && <Skeleton shape="block" className="absolute inset-4 tablet:inset-8" />}
+              <iframe
+                // Halaman selebar area, tanpa panel thumbnail (diabaikan browser yang tidak mendukung).
+                src={`${file.url}#navpanes=0&view=FitH`}
+                title={`Certificate: ${c.name}`}
+                onLoad={() => setLoaded(true)}
+                // Di luar urutan Tab: fokus di dalam penampil PDF tidak meneruskan Esc/Tab ke halaman.
+                // Tetap bisa digulir dengan mouse/sentuh; versi penuh lewat "Open original".
+                tabIndex={-1}
+                className="size-full border-0"
+              />
+            </div>
+          )
         ) : (
           <div className="flex min-h-0 flex-1 items-center justify-center overflow-hidden rounded-sm border border-subtle bg-section">
             {/* eslint-disable-next-line @next/next/no-img-element -- gambar sertifikat dari API (WebP 1600) */}

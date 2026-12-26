@@ -3,7 +3,10 @@
   "version": "2.0.0",
   "private": true,
   "scripts": {
+    "copy:pdf-worker": "node -e \"const fs=require('fs');fs.copyFileSync('node_modules/pdfjs-dist/legacy/build/pdf.worker.min.mjs','public/pdf.worker.min.mjs')\"",
+    "predev": "npm run copy:pdf-worker",
     "dev": "next dev -p 5173",
+    "prebuild": "npm run copy:pdf-worker",
     "build": "next build",
     "start": "next start -p 5173",
     "lint": "eslint",
@@ -17,6 +20,7 @@
     "@dnd-kit/utilities": "^3.2.2",
     "@tanstack/react-query": "^5.107.1",
     "next": "16.4.6",
+    "pdfjs-dist": "^6.5.438",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "react-hook-form": "^7.92.0",
