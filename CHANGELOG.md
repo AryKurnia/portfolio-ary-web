@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.1](https://github.com/AryKurnia/portfolio-ary-web/compare/v2.0.0...v2.0.1) (2026-12-26)
+
+
+### Bug Fixes
+
+* **certificates:** render PDF inline via pdf.js canvas on mobile inst… ([37fbaa9](https://github.com/AryKurnia/portfolio-ary-web/commit/37fbaa96625ea03423bb47ace18d95c16e6cb291))
+* **certificates:** render PDF inline via pdf.js canvas on mobile instead of redirecting to MinIO ([6344948](https://github.com/AryKurnia/portfolio-ary-web/commit/63449488c4e626208f202e6a52d7050341bb60df))
+
 ## [2.0.0](https://github.com/AryKurnia/portfolio-ary-web/compare/v1.0.0...v2.0.0) (2026-12-26)
 
 
