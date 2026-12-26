@@ -7,8 +7,9 @@ import { Button } from "@/components/ui/Button";
 import { NavLink } from "@/components/ui/NavLink";
 import { ApiError } from "@/lib/api/errors";
 import { cn } from "@/lib/cn";
-import { AdminTopBar } from "./AdminTopBar";
+import { AdminDashboard } from "./AdminDashboard";
 import { useAdminSession } from "./AdminSession";
+import { AdminTopBar } from "./AdminTopBar";
 import { CertificatesSection } from "./sections/CertificatesSection";
 import { ContactSection } from "./sections/ContactSection";
 import { ExperienceSection } from "./sections/ExperienceSection";
@@ -16,6 +17,22 @@ import { AboutSection, HomeSection } from "./sections/HomeAboutSections";
 import { ProjectsSection } from "./sections/ProjectsSection";
 import { SkillsSection } from "./sections/SkillsSection";
 import { ToastProvider } from "./ui/Toast";
+
+type AdminView = "dashboard" | "content";
+
+function readInitialView(): AdminView {
+  if (typeof window === "undefined") return "dashboard";
+  return new URLSearchParams(window.location.search).get("view") === "content"
+    ? "content"
+    : "dashboard";
+}
+
+function writeViewToUrl(view: AdminView) {
+  if (typeof window === "undefined") return;
+  const url = new URL(window.location.href);
+  url.searchParams.set("view", view);
+  window.history.replaceState({}, "", url.toString());
+}
 
 /** Section yang sedang terlihat → state Active di sidebar / tab. */
 function useActiveSection() {
@@ -58,30 +75,55 @@ function SectionNav({ active, variant }: { active: SectionId; variant: "sidebar"
   );
 }
 
-function Shell() {
-  const { signOut } = useAdminSession();
+function ViewSwitcher({
+  view,
+  onChange,
+  fullWidth = false,
+}: {
+  view: AdminView;
+  onChange: (next: AdminView) => void;
+  fullWidth?: boolean;
+}) {
+  return (
+    <div
+      role="tablist"
+      aria-label="Admin view"
+      className={cn(
+        "rounded-sm border border-subtle bg-section p-1",
+        fullWidth ? "grid w-full grid-cols-2 gap-1" : "inline-flex items-center gap-1",
+      )}
+    >
+      {(["dashboard", "content"] as const).map((item) => {
+        const active = view === item;
+        return (
+          <button
+            key={item}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            onClick={() => onChange(item)}
+            className={cn(
+              "h-8 rounded-[6px] px-3.5 text-caption transition-colors",
+              active
+                ? "bg-button font-bold text-on-button"
+                : "text-muted hover:text-fg",
+            )}
+          >
+            {item === "dashboard" ? "Dashboard" : "Content"}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function ContentView() {
   const active = useActiveSection();
-  const [signingOut, setSigningOut] = useState(false);
 
   return (
-    <div className="flex min-h-dvh flex-col">
-      <AdminTopBar
-        name="Ary Kurnia"
-        actions={
-          <Button
-            size="sm"
-            loading={signingOut}
-            onClick={() => {
-              setSigningOut(true);
-              void signOut();
-            }}
-          >
-            {signingOut ? "Logging out…" : "Log out"}
-          </Button>
-        }
-      />
+    <>
       {/* Tablet & mobile: Section Tabs geser */}
-      <div className="sticky top-[71px] z-30 overflow-x-auto border-b border-subtle bg-page px-4 py-2 [scrollbar-width:none] desktop:hidden [&::-webkit-scrollbar]:hidden">
+      <div className="sticky top-[129px] z-20 overflow-x-auto border-b border-subtle bg-page px-4 py-2 [scrollbar-width:none] tablet:top-[71px] tablet:z-30 desktop:hidden [&::-webkit-scrollbar]:hidden">
         <SectionNav active={active} variant="tabs" />
       </div>
       <div className="flex flex-1">
@@ -95,7 +137,6 @@ function Shell() {
         {/* Layar lebar + panel terbuka: padding kanan = panel 400 + jarak 64 → kolom
             kembali di tengah sisa ruang, tidak tertutup panel. */}
         <main className="min-w-0 flex-1 px-4 py-4 transition-[padding] duration-[250ms] ease-[cubic-bezier(0.2,0.8,0.2,1)] tablet:px-10 tablet:py-8 desktop:px-16 desktop:py-12 wide:panel-open:pr-[464px]">
-          {/* kolom di tengah area konten: seimbang di layar lebar */}
           <div className="mx-auto flex max-w-[800px] flex-col gap-4 tablet:gap-8">
             <HomeSection />
             <AboutSection />
@@ -107,13 +148,60 @@ function Shell() {
           </div>
         </main>
       </div>
+    </>
+  );
+}
+
+function Shell() {
+  const { signOut } = useAdminSession();
+  const [view, setView] = useState<AdminView>(readInitialView);
+  const [signingOut, setSigningOut] = useState(false);
+
+  function switchView(next: AdminView) {
+    if (next === view) return;
+    setView(next);
+    writeViewToUrl(next);
+    window.scrollTo({ top: 0, behavior: "auto" });
+  }
+
+  return (
+    <div className="flex min-h-dvh flex-col">
+      <AdminTopBar
+        name="Ary Kurnia"
+        center={<ViewSwitcher view={view} onChange={switchView} />}
+        actions={
+          <Button
+            size="sm"
+            loading={signingOut}
+            onClick={() => {
+              setSigningOut(true);
+              void signOut();
+            }}
+          >
+            {signingOut ? "Logging out…" : "Log out"}
+          </Button>
+        }
+      />
+
+      {/* Mobile View Bar penuh */}
+      <div className="sticky top-[71px] z-30 border-b border-subtle bg-page px-4 py-2.5 tablet:hidden">
+        <ViewSwitcher view={view} onChange={switchView} fullWidth />
+      </div>
+
+      {view === "dashboard" ? (
+        <main className="mx-auto w-full max-w-[1160px] flex-1 px-4 py-6 tablet:px-10 tablet:py-8 desktop:py-10">
+          <AdminDashboard />
+        </main>
+      ) : (
+        <ContentView />
+      )}
     </div>
   );
 }
 
 /**
- * Admin / Content Manager. Data dari endpoint `/admin/*` (termasuk draf) lewat TanStack Query;
- * 401 setelah refresh gagal → kembali ke Admin Login dengan Alert "session expired".
+ * Admin Dashboard & Content Manager (`04b` + `04`).
+ * Data dari endpoint `/admin/*` lewat TanStack Query; 401 setelah refresh gagal → Admin Login.
  */
 export function ContentManager() {
   const { expire } = useAdminSession();

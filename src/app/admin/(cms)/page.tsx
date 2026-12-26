@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { ContentManager } from "@/components/admin/ContentManager";
 
-export const metadata: Metadata = { title: "Content Manager" };
+export const metadata: Metadata = { title: "Admin Dashboard" };
 
 /**
  * Konten admin baru dirender di browser setelah sesi diperiksa (token hanya di memori),
