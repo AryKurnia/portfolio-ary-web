@@ -1,0 +1,374 @@
+@import "tailwindcss";
+@import "../styles/tokens.css";
+
+/* `light:` → berlaku saat mode Light aktif (html[data-color="Light"]). */
+@custom-variant light (&:where([data-color="Light"], [data-color="Light"] *));
+
+/* `panel-open:` → berlaku saat panel form admin terbuka (html[data-panel-open]). */
+@custom-variant panel-open (&:where([data-panel-open], [data-panel-open] *));
+
+/*
+ * Pemetaan token desain (src/styles/tokens.css) ke utility Tailwind.
+ * `inline` → utility langsung memakai var() token, sehingga mode Light
+ * ([data-color="Light"] di <html>) berganti tanpa class tambahan.
+ *
+ *   bg-page      color/bg/primary     text-fg         color/text/primary
+ *   bg-section   color/bg/secondary   text-muted      color/text/secondary
+ *   bg-surface   color/bg/surface     text-on-button  color/text/on-light
+ *   bg-hover     color/bg/hover       text-icon       color/icon/default
+ *   bg-button    color/bg/button      text-icon-muted color/icon/secondary
+ *   bg-skeleton  color/bg/skeleton    text-icon-inverse color/icon/inverse
+ *   border-strong  color/border/default
+ *   border-subtle  color/border/subtle
+ *   border-input   gray/600 (border input, DESIGN.md §5.1)
+ */
+@theme inline {
+  --color-*: initial;
+  --color-transparent: transparent;
+  --color-current: currentColor;
+  /* backdrop panel & dialog (bg-black/50) */
+  --color-black: var(--black);
+
+  --color-page: var(--color-bg-primary);
+  --color-section: var(--color-bg-secondary);
+  --color-surface: var(--color-bg-surface);
+  --color-hover: var(--color-bg-hover);
+  --color-button: var(--color-bg-button);
+  --color-skeleton: var(--color-bg-skeleton);
+
+  --color-fg: var(--color-text-primary);
+  --color-muted: var(--color-text-secondary);
+  --color-on-button: var(--color-text-on-light);
+
+  --color-strong: var(--color-border-default);
+  --color-subtle: var(--color-border-subtle);
+  --color-input: var(--gray-600);
+
+  --color-icon: var(--color-icon-default);
+  --color-icon-muted: var(--color-icon-secondary);
+  --color-icon-inverse: var(--color-icon-inverse);
+
+  --font-*: initial;
+  --font-mono: var(--font-courier-prime), "Courier New", monospace;
+}
+
+@theme {
+  /* Radius (DESIGN.md §5.3) */
+  --radius-*: initial;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-full: 999px;
+
+  /* Shadow hanya untuk lapisan mengambang */
+  --shadow-*: initial;
+  --shadow-menu: 0 8px 24px #00000066;
+  --shadow-dialog: 0 16px 40px #00000066;
+  --shadow-toast: 0 8px 24px #00000040;
+
+  /* Tipografi Modern/* — Courier Prime (DESIGN.md §5.2) */
+  --text-*: initial;
+  --text-display-xl: 48px;
+  --text-display-xl--line-height: 56px;
+  --text-display-xl--font-weight: 700;
+  --text-display: 32px;
+  --text-display--line-height: 38px;
+  --text-display--font-weight: 700;
+  --text-hero-mobile: 28px;
+  --text-hero-mobile--line-height: 34px;
+  --text-hero-mobile--font-weight: 700;
+  --text-heading: 24px;
+  --text-heading--line-height: 32px;
+  --text-heading--font-weight: 700;
+  --text-title: 16px;
+  --text-title--line-height: 24px;
+  --text-title--font-weight: 700;
+  --text-body: 16px;
+  --text-body--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 22px;
+  --text-label: 14px;
+  --text-label--line-height: 20px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-btn: 14px;
+  --text-btn--line-height: 14px;
+  --text-btn--font-weight: 700;
+
+  /* Breakpoint desain: Mobile 375 · Tablet 768 · Desktop 1366 */
+  --breakpoint-*: initial;
+  --breakpoint-tablet: 768px;
+  --breakpoint-desktop: 1200px;
+  /* cukup ruang untuk sidebar 264 + kolom 800 + panel 400 berdampingan */
+  --breakpoint-wide: 1600px;
+
+  /* Animasi (DESIGN.md §9b) */
+  --animate-pulse: pulse 1.4s ease-in-out infinite;
+  --animate-spin: spin 0.8s linear infinite;
+  --animate-cursor: cursor 1.06s steps(1) infinite;
+  --animate-panel-in: panel-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  --animate-fade-in: fade-in 0.2s ease-out;
+  --animate-sheet-in: sheet-in 0.25s cubic-bezier(0.2, 0.8, 0.2, 1);
+  /* Masuk halaman (hero): naik 12 px + fade, sekali. `both` = tersembunyi sampai giliran (delay). */
+  --animate-rise: rise 0.6s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-fade-slow: fade-in 0.9s ease-out both;
+  /* Lightbox sertifikat: membesar halus 96% → 100% sambil memudar masuk. */
+  --animate-zoom-in: zoom-in 0.22s cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  @keyframes panel-in {
+    from { transform: translateX(100%); }
+  }
+  @keyframes zoom-in {
+    from { opacity: 0; transform: scale(0.96); }
+  }
+  @keyframes rise {
+    from { opacity: 0; transform: translateY(12px); }
+  }
+  @keyframes sheet-in {
+    from { transform: translateY(100%); }
+  }
+  @keyframes fade-in {
+    from { opacity: 0; }
+  }
+
+  @keyframes pulse {
+    50% { opacity: 0.5; }
+  }
+  @keyframes spin {
+    to { transform: rotate(360deg); }
+  }
+  @keyframes cursor {
+    50% { opacity: 0; }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: dark;
+    scroll-behavior: smooth;
+  }
+  html[data-color="Light"] {
+    color-scheme: light;
+  }
+  body {
+    background: var(--color-bg-primary);
+    color: var(--color-text-primary);
+    font-family: var(--font-mono);
+    -webkit-font-smoothing: antialiased;
+  }
+  :focus-visible {
+    outline: 2px solid var(--color-border-default);
+    outline-offset: 2px;
+  }
+}
+
+/* Scrollbar halaman bergaya garis timeline #experience (Timeline.tsx): jalur = garis 1px
+   warna icon-muted/60 di tengah, pegangan = batang membulat 3px warna icon (melebar saat hover).
+   Lebar batang diatur lewat border transparan + background padding-box.
+   Chrome/Edge/Safari pakai ::-webkit-scrollbar; Firefox hanya mendukung warna + ketebalan,
+   jadi `scrollbar-*` dipasang di sana saja (di Chrome 121+ properti itu mematikan ::-webkit-scrollbar). */
+html::-webkit-scrollbar {
+  width: 12px;
+}
+html::-webkit-scrollbar-track {
+  background: linear-gradient(
+      color-mix(in srgb, var(--color-icon-secondary) 60%, transparent),
+      color-mix(in srgb, var(--color-icon-secondary) 60%, transparent)
+    )
+    center / 1px 100% no-repeat;
+}
+html::-webkit-scrollbar-thumb {
+  background: var(--color-icon-default) padding-box;
+  border: 4.5px solid transparent;
+  border-radius: 9999px;
+}
+html::-webkit-scrollbar-thumb:hover,
+html::-webkit-scrollbar-thumb:active {
+  border-width: 3.5px;
+}
+@supports not selector(::-webkit-scrollbar) {
+  html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-icon-default) transparent;
+  }
+}
+
+/* Selalu mode Dark di dalam elemen ini, mis. lightbox sertifikat di atas scrim hitam 85%
+   (tetap terbaca saat halaman memakai mode Light). Nilai = :root Dark di tokens.css. */
+.tone-dark {
+  color-scheme: dark;
+  --color-bg-primary: var(--gray-950);
+  --color-bg-secondary: var(--gray-900);
+  --color-bg-button: var(--gray-200);
+  --color-bg-surface: var(--gray-900);
+  --color-bg-hover: var(--gray-800);
+  --color-bg-skeleton: var(--gray-800);
+  --color-text-primary: var(--white);
+  --color-text-secondary: var(--gray-400);
+  --color-text-on-light: var(--black);
+  --color-border-default: var(--white);
+  --color-border-subtle: var(--gray-800);
+  --color-icon-default: var(--white);
+  --color-icon-secondary: var(--gray-400);
+  --color-icon-inverse: var(--black);
+  color: var(--color-text-primary);
+}
+
+/* Muncul saat di-scroll (ScrollReveal.tsx). Atribut `hidden` hanya dipasang JS pada elemen
+   di bawah layar saat halaman dimuat → tanpa JS / reduced motion konten langsung tampil.
+   `--reveal-i` = urutan dalam satu baris (stagger 70 ms). */
+[data-reveal="hidden"] {
+  opacity: 0;
+  transform: translateY(16px);
+}
+[data-reveal="shown"] {
+  transition:
+    opacity 0.6s ease-out,
+    transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition-delay: calc(var(--reveal-i, 0) * 70ms);
+}
+
+/* Sapaan hero yang diketik (TypedGreeting.tsx). Ghost = teks lengkap penjaga tata letak,
+   disembunyikan dengan opacity (tetap terbaca pembaca layar) hanya bila JS aktif & gerakan diizinkan. Bila JS tak kunjung
+   jalan (idle), ghost tetap muncul setelah 2,5 s. */
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  [data-typing="idle"] > .typed-ghost,
+  [data-typing="typing"] > .typed-ghost,
+  [data-typing="done"] > .typed-ghost {
+    opacity: 0;
+  }
+  [data-typing="idle"] > .typed-ghost {
+    animation: typed-fallback 0s 2.5s forwards;
+  }
+}
+@keyframes typed-fallback {
+  to { opacity: 1; }
+}
+
+/* Judul section `#id` diketik saat blok judul muncul di-scroll (Section.tsx).
+   Font monospace → lebar tepat --chars × 1ch; steps() memotong per huruf. Judul yang sudah
+   terlihat saat halaman dimuat (tidak pernah "hidden") tidak beranimasi. */
+.type-heading {
+  display: inline-block;
+  overflow: hidden;
+  white-space: nowrap;
+  vertical-align: bottom;
+}
+.type-caret {
+  display: inline-block;
+  width: 0.55em;
+  height: 0.85em;
+  margin-left: 0.05em;
+  background: currentColor;
+  opacity: 0;
+}
+[data-reveal="shown"] .type-heading {
+  animation: type-in calc(var(--chars) * 40ms) steps(var(--chars), end) 0.1s both;
+}
+[data-reveal="shown"] .type-caret {
+  animation: type-caret 1.7s linear 0.1s both;
+}
+@keyframes type-in {
+  from { width: 0; }
+  to { width: calc(var(--chars) * 1ch); }
+}
+/* tampil selama mengetik, berkedip 2×, lalu hilang */
+@keyframes type-caret {
+  0%, 35% { opacity: 1; }
+  35.01%, 52% { opacity: 0; }
+  52.01%, 70% { opacity: 1; }
+  70.01%, 100% { opacity: 0; }
+}
+
+/* Garis dekorasi hero digambar dari ujung ke ujung (Hero.tsx, pathLength=1). */
+.draw-line {
+  stroke-dasharray: 1;
+  animation: draw-line 0.9s cubic-bezier(0.4, 0, 0.2, 1) both;
+}
+@keyframes draw-line {
+  from { stroke-dashoffset: 1; }
+  to { stroke-dashoffset: 0; }
+}
+
+/* #experience — "timeline tumbuh" (Timeline.tsx). Berjalan saat blok konten muncul di-scroll;
+   blok yang sudah terlihat saat halaman dimuat tetap statis. Per organisasi (--tl-i, maks 4
+   langkah agar daftar panjang tidak lambat): titik muncul → isi bergeser masuk → garis memanjang
+   ke titik berikutnya (380 ms per langkah). Kolom kedua mulai 150 ms kemudian (--tl-col). */
+.tl-line {
+  transform-origin: top;
+}
+[data-reveal="shown"] :is(.tl-dot, .tl-body, .tl-line) {
+  --tl-at: calc(150ms + var(--tl-col, 0) * 150ms + min(var(--tl-i, 0), 4) * 380ms);
+}
+[data-reveal="shown"] .tl-dot {
+  animation: tl-pop 0.3s cubic-bezier(0.3, 1.4, 0.5, 1) var(--tl-at) both;
+}
+[data-reveal="shown"] .tl-body {
+  animation: tl-slide 0.4s cubic-bezier(0.2, 0.8, 0.2, 1)
+    calc(var(--tl-at) + 80ms + var(--tl-j, 0) * 80ms) both;
+}
+[data-reveal="shown"] .tl-line {
+  animation: tl-grow 0.3s ease-out calc(var(--tl-at) + 100ms) both;
+}
+@keyframes tl-pop {
+  from { transform: scale(0); }
+}
+@keyframes tl-slide {
+  from { opacity: 0; transform: translateX(-8px); }
+}
+@keyframes tl-grow {
+  from { transform: scaleY(0); }
+}
+/* Penanda "Current": cincin berdenyut 3× lalu berhenti. */
+.tl-live::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  border: 1px solid currentColor;
+  border-radius: 9999px;
+  color: var(--color-icon);
+  opacity: 0;
+  pointer-events: none;
+}
+[data-reveal="shown"] .tl-live::after,
+[data-reveal=""] .tl-live::after {
+  animation: tl-live 1.6s ease-out calc(var(--tl-at, 0ms) + 500ms) 3;
+}
+@keyframes tl-live {
+  from { opacity: 0.7; transform: scale(1); }
+  to { opacity: 0; transform: scale(2.6); }
+}
+
+/* #skills — kotak skill muncul satu per satu (jeda 30 ms, maks ±0,4 s) saat kategorinya
+   muncul di-scroll. Kategori yang sudah terlihat saat halaman dimuat tetap statis. */
+[data-reveal="shown"] .skill-pop {
+  animation: skill-pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) calc(100ms + min(var(--i, 0), 13) * 30ms) both;
+}
+@keyframes skill-pop {
+  from { opacity: 0; transform: translateY(6px) scale(0.96); }
+}
+
+/* Ganti tema: tema baru menyebar melingkar dari Theme Toggle (ThemeToggle.tsx, View
+   Transitions). Animasi bawaan dimatikan — lingkaran digerakkan dari JS. Selama efek, transisi
+   warna elemen dimatikan agar tangkapan tema baru langsung final. */
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation: none;
+  mix-blend-mode: normal;
+}
+.theme-switching,
+.theme-switching * {
+  transition: none !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation: none !important;
+    transition: none !important;
+  }
+}

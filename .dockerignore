@@ -1,0 +1,22 @@
+# Tidak ikut ke konteks build Docker.
+node_modules
+.next
+.git
+.gitignore
+*.tsbuildinfo
+npm-debug.log*
+
+# File env lokal (berisi alamat dev); nilai produksi lewat build args di docker-compose.yml.
+.env
+.env.*
+!.env.example
+
+# Bahan desain (FigCraft, render PNG) tidak dibutuhkan untuk build.
+frontend-handoff/design
+frontend-handoff/.mcp.json
+
+Dockerfile
+docker-compose.yml
+.dockerignore
+README.md
+AGENTS.md

@@ -1,0 +1,47 @@
+# Frontend portofolio di Docker — panduan lengkap: README.md → "Docker".
+#
+# Variabel (isi di file `.env` di folder ini, atau di shell):
+#   PUBLIC_API_URL    wajib. Alamat API yang dibuka BROWSER, mis. https://api.arykurnia.my.id/api/v1
+#                     (tertanam saat build — ganti nilainya = build ulang).
+#   BUILD_API_URL     alamat API untuk proses `next build` (halaman utama dirender saat build).
+#                     Build tidak bisa masuk network portfolio_net → lewat port API di host.
+#                     Default http://127.0.0.1:3010/api/v1 (container API: 127.0.0.1:3010->3010).
+#   INTERNAL_API_URL  alamat API untuk server Next saat berjalan, lewat network portfolio_net.
+#                     Default http://portofolio-ary-api-api-1:3010/api/v1 (nama container API).
+#   WEB_PORT          port di host untuk Nginx (proxy_pass http://127.0.0.1:WEB_PORT). Default 5173.
+#
+# Alur: browser → Nginx (host) → 127.0.0.1:WEB_PORT → container web ──portfolio_net──▶ container API
+
+services:
+  web:
+    build:
+      context: .
+      # Khusus build: jaringan host agar `next build` menjangkau API di 127.0.0.1:3010.
+      network: host
+      args:
+        NEXT_PUBLIC_API_URL: ${PUBLIC_API_URL:?Isi PUBLIC_API_URL, mis. https://api.arykurnia.my.id/api/v1}
+        API_INTERNAL_URL: ${BUILD_API_URL:-http://127.0.0.1:3010/api/v1}
+    image: portfolio-ary-web:latest
+    container_name: portfolio-ary-web
+    environment:
+      PORT: 5173
+      HOSTNAME: 0.0.0.0
+      API_INTERNAL_URL: ${INTERNAL_API_URL:-http://portofolio-ary-api-api-1:3010/api/v1}
+    ports:
+      # Hanya untuk Nginx di host; tidak terbuka ke luar.
+      - "127.0.0.1:${WEB_PORT:-5173}:5173"
+    networks:
+      - portfolio_net
+    restart: unless-stopped
+    healthcheck:
+      # File statis: cek server hidup tanpa bergantung pada API.
+      test: ["CMD-SHELL", "wget -q -O /dev/null http://127.0.0.1:5173/favicon.svg || exit 1"]
+      interval: 30s
+      timeout: 5s
+      start_period: 15s
+      retries: 3
+
+networks:
+  # Network yang sudah dibuat stack API (docker network ls → portfolio_net).
+  portfolio_net:
+    external: true
