@@ -56,7 +56,7 @@ export function ThemeToggle({ className }: { className?: string }) {
       title={mode === "Dark" ? "Switch to light mode" : "Switch to dark mode"}
       onClick={toggle}
       className={cn(
-        "relative flex size-10 shrink-0 items-center justify-center rounded-full border border-subtle bg-section text-icon transition-colors duration-150",
+        "relative flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-subtle bg-section text-icon transition-[background-color,border-color,color,transform,scale] duration-150 active:scale-95",
         "before:absolute before:-inset-0.5 before:content-['']",
         "hover:border-strong/50 hover:bg-surface focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-strong",
         className,

@@ -57,7 +57,7 @@ export function useModal<T extends HTMLElement>(open: boolean, onClose: () => vo
       document.removeEventListener("keydown", onKey);
       body.style.overflow = overflow;
       body.style.paddingRight = paddingRight;
-      previouslyFocused?.focus?.();
+      previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [open]);
 

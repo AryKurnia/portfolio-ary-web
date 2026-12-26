@@ -15,7 +15,7 @@ export function DraftChip() {
 }
 
 const iconButton =
-  "flex size-11 shrink-0 items-center justify-center rounded-sm text-icon transition-colors hover:bg-hover";
+  "flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-sm text-icon transition-[background-color,color,transform,scale] duration-150 active:scale-95 hover:bg-surface light:hover:bg-skeleton/50";
 
 /**
  * `Admin/List Item`: Grip (urutan) · thumbnail opsional · judul + meta · chip "Draft"

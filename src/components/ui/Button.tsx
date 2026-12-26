@@ -25,7 +25,7 @@ export function buttonClasses({
 }: Pick<ButtonProps, "variant" | "size" | "className">) {
   return cn(
     "group/btn inline-flex shrink-0 items-center justify-center gap-2 rounded-sm text-btn whitespace-nowrap",
-    "transition-colors duration-150 select-none",
+    "cursor-pointer transition-[background-color,border-color,color,opacity,transform,scale] duration-150 ease-out select-none active:scale-[0.97]",
     "focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-strong",
     "aria-disabled:pointer-events-none disabled:pointer-events-none",
     size === "lg" ? "h-12 px-6" : "h-10 px-4",

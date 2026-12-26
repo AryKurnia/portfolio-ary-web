@@ -174,7 +174,7 @@ export function SiteHeader({
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen(true)}
-              className="-ml-2 flex size-11 items-center justify-center rounded-sm text-icon hover:bg-surface tablet:hidden"
+              className="-ml-2 flex size-11 cursor-pointer items-center justify-center rounded-sm text-icon transition-[background-color,transform,scale] duration-150 hover:bg-surface active:scale-95 tablet:hidden"
             >
               <HamburgerIcon />
             </button>
@@ -189,7 +189,7 @@ export function SiteHeader({
               <span
                 ref={navIndicatorRef}
                 aria-hidden
-                className="absolute top-0 left-0 h-[38px] rounded-sm bg-surface opacity-0 transition-[transform,width,opacity] duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
+                className="absolute top-0 left-0 h-[38px] rounded-sm bg-surface light:bg-skeleton/70 opacity-0 transition-[transform,width,opacity] duration-250 ease-[cubic-bezier(0.2,0.8,0.2,1)]"
               />
               {navSections.map((id) => (
                 <li key={id}>
@@ -211,7 +211,7 @@ export function SiteHeader({
               aria-expanded={open}
               aria-controls="mobile-menu"
               onClick={() => setOpen(true)}
-              className="hidden size-11 -mr-2 items-center justify-center rounded-sm text-icon hover:bg-surface tablet:flex"
+              className="hidden size-11 -mr-2 cursor-pointer items-center justify-center rounded-sm text-icon transition-[background-color,transform,scale] duration-150 hover:bg-surface active:scale-95 tablet:flex"
             >
               <HamburgerIcon />
             </button>
@@ -252,7 +252,7 @@ export function SiteHeader({
                 type="button"
                 aria-label="Close menu"
                 onClick={close}
-                className="flex size-10 items-center justify-center rounded-full border border-subtle text-icon transition-colors hover:bg-surface"
+                className="flex size-10 cursor-pointer items-center justify-center rounded-full border border-subtle text-icon transition-[background-color,transform,scale] duration-150 hover:bg-surface active:scale-95"
               >
                 <CloseIcon size={16} />
               </button>
@@ -273,8 +273,8 @@ export function SiteHeader({
                           className={cn(
                             "flex h-11 items-center justify-between rounded-sm px-3 text-body transition-colors",
                             isActive
-                              ? "bg-surface font-bold text-fg"
-                              : "text-muted hover:bg-surface hover:text-fg",
+                              ? "bg-surface font-bold text-fg light:bg-skeleton/70"
+                              : "text-muted hover:bg-surface light:hover:bg-skeleton/50 hover:text-fg",
                           )}
                         >
                           <span>#{id}</span>

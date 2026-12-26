@@ -23,11 +23,11 @@ export function NavLink({
           : "h-11 px-3 text-body",
         size === "desktop"
           ? active
-            ? cn("relative text-fg", !indicator && "bg-surface")
-            : "relative text-muted hover:bg-surface hover:text-fg"
+            ? cn("relative font-bold text-fg", !indicator && "bg-surface light:bg-skeleton/70")
+            : "relative text-muted hover:bg-surface light:hover:bg-skeleton/50 hover:text-fg"
           : active
-            ? "bg-hover text-fg"
-            : "text-fg hover:bg-hover",
+            ? "bg-surface font-bold text-fg light:bg-skeleton/70"
+            : "text-muted hover:bg-surface light:hover:bg-skeleton/50 hover:text-fg",
         className,
       )}
       {...rest}

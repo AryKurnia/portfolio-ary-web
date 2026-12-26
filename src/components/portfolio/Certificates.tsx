@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
 import { ArrowRightIcon, CloseIcon } from "@/components/icons";
 import { Button, ButtonLink } from "@/components/ui/Button";
@@ -116,20 +116,65 @@ function CertificateItem({ certificate: c, onView }: { certificate: PublicCertif
  * `frame-src` harus mengizinkan origin storage.
  */
 function CertificateViewer({ certificate: c, onClose }: { certificate: PublicCertificate; onClose: () => void }) {
-  const ref = useModal<HTMLDivElement>(true, onClose);
+  const [phase, setPhase] = useState<"enter" | "open" | "closing">("enter");
+  const closeTimerRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    let raf2 = 0;
+    const raf1 = window.requestAnimationFrame(() => {
+      raf2 = window.requestAnimationFrame(() => setPhase("open"));
+    });
+    return () => {
+      window.cancelAnimationFrame(raf1);
+      if (raf2) window.cancelAnimationFrame(raf2);
+      if (closeTimerRef.current !== null) window.clearTimeout(closeTimerRef.current);
+    };
+  }, []);
+
+  const requestClose = useCallback(() => {
+    if (phase === "closing") return;
+    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      onClose();
+      return;
+    }
+    setPhase("closing");
+    closeTimerRef.current = window.setTimeout(() => {
+      onClose();
+    }, 270);
+  }, [phase, onClose]);
+
+  const ref = useModal<HTMLDivElement>(true, requestClose);
   const file = c.file!;
   const isPdf = isPdfFile(c);
   const [loaded, setLoaded] = useState(false);
+  const isOpen = phase === "open";
   return createPortal(
     <div className="tone-dark fixed inset-0 z-[60] flex items-center justify-center p-4 tablet:p-10">
-      <div className="absolute inset-0 animate-fade-in bg-black/85" onClick={onClose} aria-hidden />
+      <div
+        className={`absolute inset-0 bg-black/85 transition-opacity duration-[240ms] ease-out will-change-[opacity] ${
+          isOpen ? "opacity-100" : "opacity-0"
+        }`}
+        onClick={requestClose}
+        aria-hidden
+      />
       <div
         ref={ref}
         role="dialog"
         aria-modal="true"
         aria-labelledby="certificate-viewer-title"
         tabIndex={-1}
-        className="relative flex max-h-full w-full max-w-[880px] animate-zoom-in flex-col gap-5 outline-none"
+        style={{
+          transform: isOpen
+            ? "translate3d(0, 0, 0) scale(1)"
+            : phase === "closing"
+              ? "translate3d(0, 8px, 0) scale(0.97)"
+              : "translate3d(0, 12px, 0) scale(0.96)",
+        }}
+        className={`relative flex max-h-full w-full max-w-[880px] flex-col gap-5 outline-none transition-[opacity,transform] will-change-[opacity,transform] ${
+          phase === "closing"
+            ? "duration-[240ms] ease-[cubic-bezier(0.4,0,0.2,1)]"
+            : "duration-300 ease-[cubic-bezier(0.16,1,0.3,1)]"
+        } ${isOpen ? "opacity-100" : "pointer-events-none opacity-0"}`}
       >
         <div className="flex items-start justify-between gap-3">
           <div className="min-w-0">
@@ -156,8 +201,8 @@ function CertificateViewer({ certificate: c, onClose }: { certificate: PublicCer
               type="button"
               aria-label="Close"
               data-autofocus
-              onClick={onClose}
-              className="flex size-11 items-center justify-center rounded-sm border border-strong/40 text-icon hover:bg-hover"
+              onClick={requestClose}
+              className="flex size-11 cursor-pointer items-center justify-center rounded-sm border border-strong/40 text-icon transition-[background-color,transform,scale] duration-150 hover:bg-hover active:scale-95"
             >
               <CloseIcon size={18} />
             </button>

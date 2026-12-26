@@ -8,7 +8,7 @@ import { trackEvent } from "@/lib/api/analytics";
 import type { ProjectRepoInfo, PublicProject } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
 
-const cardBase = "flex flex-col rounded-md border border-subtle bg-page p-2";
+const cardBase = "relative flex flex-col rounded-md border border-subtle bg-page p-2";
 /** Hover halus: kartu naik 2 px, garis lebih terang, gambar zoom 3%. */
 const cardHover =
   "group transition-[transform,border-color] duration-200 ease-out hover:-translate-y-0.5 hover:border-strong/40";
@@ -63,19 +63,8 @@ export function ProjectCard({
   );
 
   return (
-    <article className={cn(cardBase, cardHover, className)}>
-      {onOpen ? (
-        <button
-          type="button"
-          onClick={onOpen}
-          aria-label={`Inspect ${project.title}`}
-          className="block w-full overflow-hidden rounded-sm text-left focus-visible:outline-2 focus-visible:outline-strong"
-        >
-          {imageContent}
-        </button>
-      ) : (
-        <div className="overflow-hidden rounded-sm">{imageContent}</div>
-      )}
+    <article className={cn(cardBase, cardHover, onOpen && "cursor-pointer", className)}>
+      <div className="overflow-hidden rounded-sm">{imageContent}</div>
 
       <div className="flex flex-1 flex-col px-0 pb-1">
         {isOpenSource && (
@@ -89,7 +78,7 @@ export function ProjectCard({
             <button
               type="button"
               onClick={onOpen}
-              className="text-left underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-strong"
+              className="cursor-pointer text-left focus-visible:outline-none after:absolute after:inset-0 after:z-0 after:rounded-md after:content-[''] focus-visible:after:outline-2 focus-visible:after:outline-strong"
             >
               {project.title}
             </button>
@@ -98,12 +87,12 @@ export function ProjectCard({
           <h3 className={cn("text-title", isOpenSource ? "mt-2" : "mt-3")}>{project.title}</h3>
         )}
 
-        <p className="mt-1 line-clamp-2 text-body-sm text-muted">{project.description}</p>
+        <p className="mt-1.5 line-clamp-2 text-body-sm text-fg">{project.description}</p>
 
-        {repoInfo && <p className="mt-2 truncate text-caption text-muted">{repoInfo}</p>}
+        {repoInfo && <p className="mt-3 truncate text-caption text-muted">{repoInfo}</p>}
 
         {(showVisit || isOpenSource) && (
-          <div className="mt-auto flex flex-wrap items-center gap-2 pt-4">
+          <div className="relative z-10 mt-auto flex flex-wrap items-center gap-2 pt-4">
             {showVisit && project.link_url && (
               <ButtonLink
                 href={project.link_url}

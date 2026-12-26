@@ -103,7 +103,7 @@ function ViewSwitcher({
             aria-selected={active}
             onClick={() => onChange(item)}
             className={cn(
-              "h-8 rounded-[6px] px-3.5 text-caption transition-colors",
+              "h-8 cursor-pointer rounded-[6px] px-3.5 text-caption transition-[background-color,color,transform,scale] duration-150 active:scale-[0.97]",
               active
                 ? "bg-button font-bold text-on-button"
                 : "text-muted hover:text-fg",
