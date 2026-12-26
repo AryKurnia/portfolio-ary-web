@@ -330,29 +330,63 @@ html::-webkit-scrollbar-thumb:active {
   animation: hero-glow 6s ease-in-out infinite;
   will-change: opacity, transform;
 }
-.hero-float-a {
-  will-change: transform, opacity;
+.hero-shape-square-outer {
+  will-change: transform, opacity, scale;
   animation:
-    hero-accent-in 0.6s ease-out var(--accent-delay, 320ms) both,
-    hero-float-a 6s ease-in-out var(--accent-delay, 320ms) infinite;
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 300ms) both,
+    hero-square-outer 4.8s ease-in-out var(--accent-delay, 300ms) infinite;
 }
-.hero-float-b {
-  will-change: transform, opacity;
+.hero-shape-square-dashed {
+  will-change: transform, opacity, scale;
   animation:
-    hero-accent-in 0.6s ease-out var(--accent-delay, 360ms) both,
-    hero-float-b 7s ease-in-out var(--accent-delay, 360ms) infinite;
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 380ms) both,
+    hero-square-dashed 4.2s ease-in-out var(--accent-delay, 380ms) infinite;
 }
-.hero-float-c {
-  will-change: transform, opacity;
+.hero-shape-dot {
+  will-change: transform, opacity, scale;
   animation:
-    hero-accent-in 0.6s ease-out var(--accent-delay, 400ms) both,
-    hero-float-c 5.5s ease-in-out var(--accent-delay, 400ms) infinite;
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 440ms) both,
+    hero-dot-bob 3.2s ease-in-out var(--accent-delay, 440ms) infinite;
 }
-.hero-float-wave {
-  will-change: transform, opacity;
+.hero-shape-tri-outer {
+  will-change: transform, opacity, scale;
   animation:
-    hero-accent-in 0.6s ease-out var(--accent-delay, 440ms) both,
-    hero-float-wave 7.5s ease-in-out var(--accent-delay, 440ms) infinite;
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 340ms) both,
+    hero-tri-outer 4.6s ease-in-out var(--accent-delay, 340ms) infinite;
+}
+.hero-shape-tri-solid {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 420ms) both,
+    hero-tri-solid 3.6s ease-in-out var(--accent-delay, 420ms) infinite;
+}
+.hero-shape-cross-big {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 480ms) both,
+    hero-cross-big 4.4s ease-in-out var(--accent-delay, 480ms) infinite;
+}
+.hero-shape-cross-small {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 540ms) both,
+    hero-cross-small 3.5s ease-in-out var(--accent-delay, 540ms) infinite;
+}
+.hero-shape-ring {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 520ms) both,
+    hero-ring-float 4.5s ease-in-out var(--accent-delay, 520ms) infinite;
+}
+.hero-shape-ring-inner {
+  will-change: transform, opacity;
+  animation: hero-ring-inner 4.5s ease-in-out var(--accent-delay, 520ms) infinite;
+}
+.hero-shape-wave {
+  will-change: transform, opacity, scale;
+  animation:
+    hero-accent-in 0.55s cubic-bezier(0.34, 1.56, 0.64, 1) var(--accent-delay, 440ms) both,
+    hero-wave-drift 4.2s ease-in-out var(--accent-delay, 440ms) infinite;
 }
 
 @keyframes hero-card-in {
@@ -364,24 +398,48 @@ html::-webkit-scrollbar-thumb:active {
   to { opacity: 1; transform: translate3d(0, 0, 0) scale(1); }
 }
 @keyframes hero-accent-in {
-  from { opacity: 0; }
-  to { opacity: 1; }
+  from { opacity: 0; scale: 0.65; }
+  to { opacity: 1; scale: 1; }
 }
-@keyframes hero-float-a {
-  0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(0, -6px, 0); }
-}
-@keyframes hero-float-b {
+@keyframes hero-square-outer {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(0, 5px, 0) rotate(3deg); }
+  50% { transform: translate3d(5px, -11px, 0) rotate(7deg); }
 }
-@keyframes hero-float-c {
+@keyframes hero-square-dashed {
   0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
-  50% { transform: translate3d(2px, -5px, 0) rotate(-4deg); }
+  50% { transform: translate3d(-6px, 9px, 0) rotate(-11deg); }
 }
-@keyframes hero-float-wave {
+@keyframes hero-dot-bob {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(0, -9px, 0) scale(1.25); }
+}
+@keyframes hero-tri-outer {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-7px, -11px, 0) rotate(-14deg); }
+}
+@keyframes hero-tri-solid {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(5px, 8px, 0) rotate(12deg); }
+}
+@keyframes hero-cross-big {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(6px, -10px, 0) rotate(24deg); }
+}
+@keyframes hero-cross-small {
+  0%, 100% { transform: translate3d(0, 0, 0) rotate(0deg); }
+  50% { transform: translate3d(-4px, 7px, 0) rotate(-28deg); }
+}
+@keyframes hero-ring-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  50% { transform: translate3d(5px, -10px, 0) scale(1.1); }
+}
+@keyframes hero-ring-inner {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(0.82); opacity: 0.7; }
+}
+@keyframes hero-wave-drift {
   0%, 100% { transform: translate3d(0, 0, 0); }
-  50% { transform: translate3d(5px, -3px, 0); }
+  50% { transform: translate3d(9px, -5px, 0); }
 }
 @keyframes hero-glow {
   0%, 100% { opacity: 0.78; transform: scale(1); }

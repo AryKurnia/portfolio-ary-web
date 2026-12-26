@@ -18,117 +18,161 @@ function HeroTerminalCard({ profile }: { profile: PublicProfile }) {
       {/* Top-right □ trio */}
       <div
         aria-hidden
-        style={{ "--accent-delay": "300ms" } as CSSProperties}
-        className="hero-float-b pointer-events-none absolute -top-4 -right-6 z-0 size-[80px] rounded-xl border border-icon-muted/45"
-      />
+        className="pointer-events-none absolute -top-4 -right-6 z-0 size-[80px] transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:translate-x-2 group-hover/hero:-translate-y-2"
+      >
+        <div
+          style={{ "--accent-delay": "300ms" } as CSSProperties}
+          className="hero-shape-square-outer size-full rounded-xl border border-icon-muted/45"
+        />
+      </div>
       <div
         aria-hidden
-        style={{ "--accent-delay": "380ms" } as CSSProperties}
-        className="hero-float-a pointer-events-none absolute -top-7 -right-4 z-0 size-[44px] rounded-md border border-dashed border-icon-muted/45"
-      />
-      <span
+        className="pointer-events-none absolute -top-7 -right-4 z-0 size-[44px] transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:translate-x-2 group-hover/hero:-translate-y-2"
+      >
+        <div
+          style={{ "--accent-delay": "380ms" } as CSSProperties}
+          className="hero-shape-square-dashed size-full rounded-md border border-dashed border-icon-muted/45"
+        />
+      </div>
+      <div
         aria-hidden
-        style={{ "--accent-delay": "450ms" } as CSSProperties}
-        className="hero-float-c pointer-events-none absolute top-[52px] -right-[22px] z-10 size-2.5 rounded-[2px] bg-icon"
-      />
+        className="pointer-events-none absolute top-[52px] -right-[22px] z-10 size-2.5 transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:translate-x-2 group-hover/hero:-translate-y-2"
+      >
+        <span
+          style={{ "--accent-delay": "440ms" } as CSSProperties}
+          className="hero-shape-dot block size-full rounded-[2px] bg-icon"
+        />
+      </div>
 
       {/* Top-left △ pair: outline di belakang kartu (z-0), solid kecil di depan tepi (z-10) */}
-      <svg
+      <div
         aria-hidden
-        width="40"
-        height="40"
-        viewBox="0 0 40 40"
-        fill="none"
-        style={{ "--accent-delay": "340ms" } as CSSProperties}
-        className="hero-float-b pointer-events-none absolute top-10 -left-8 z-0 text-icon"
+        className="pointer-events-none absolute top-10 -left-8 z-0 transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:-translate-x-2 group-hover/hero:-translate-y-1.5"
       >
-        <polygon
-          points="28,3 36,33 4,25"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          opacity="0.4"
+        <svg
+          width="40"
+          height="40"
+          viewBox="0 0 40 40"
           fill="none"
-        />
-      </svg>
-      <svg
+          style={{ "--accent-delay": "340ms" } as CSSProperties}
+          className="hero-shape-tri-outer text-icon"
+        >
+          <polygon
+            points="28,3 36,33 4,25"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            opacity="0.4"
+            fill="none"
+          />
+        </svg>
+      </div>
+      <div
         aria-hidden
-        width="20"
-        height="20"
-        viewBox="0 0 20 20"
-        fill="none"
-        style={{ "--accent-delay": "420ms" } as CSSProperties}
-        className="hero-float-c pointer-events-none absolute top-[78px] -left-3.5 z-10 text-icon"
+        className="pointer-events-none absolute top-[78px] -left-3.5 z-10 transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:-translate-x-2 group-hover/hero:-translate-y-1.5"
       >
-        <polygon points="4,2 18,10 1,18" fill="currentColor" />
-      </svg>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          style={{ "--accent-delay": "420ms" } as CSSProperties}
+          className="hero-shape-tri-solid text-icon"
+        >
+          <polygon points="4,2 18,10 1,18" fill="currentColor" />
+        </svg>
+      </div>
 
-      {/* Right-middle × pair */}
-      <svg
+      {/* Right-middle × pair (terpisah agar berputar berlawanan arah & independen) */}
+      <div
         aria-hidden
-        width="24"
-        height="36"
-        viewBox="0 0 24 36"
-        fill="none"
-        style={{ "--accent-delay": "500ms" } as CSSProperties}
-        className="hero-float-a pointer-events-none absolute top-[52%] -right-7 z-10 text-icon"
+        className="pointer-events-none absolute top-[52%] -right-7 z-10 h-9 w-6 text-icon transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:translate-x-2"
       >
-        <path
-          d="M2 2L18 18M18 2L2 18"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M14 24L22 32M22 24L14 32"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          opacity="0.45"
-        />
-      </svg>
+        <svg
+          width="20"
+          height="20"
+          viewBox="0 0 20 20"
+          fill="none"
+          style={{ "--accent-delay": "480ms" } as CSSProperties}
+          className="hero-shape-cross-big absolute top-0 left-0"
+        >
+          <path
+            d="M2 2L18 18M18 2L2 18"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+          />
+        </svg>
+        <svg
+          width="12"
+          height="12"
+          viewBox="0 0 12 12"
+          fill="none"
+          style={{ "--accent-delay": "540ms" } as CSSProperties}
+          className="hero-shape-cross-small absolute top-[22px] left-[12px]"
+        >
+          <path
+            d="M2 2L10 10M10 2L2 10"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            opacity="0.45"
+          />
+        </svg>
+      </div>
 
       {/* Bottom-right ◯ double ring (transparan) */}
-      <span
+      <div
         aria-hidden
-        style={{ "--accent-delay": "560ms" } as CSSProperties}
-        className={`hero-float-b pointer-events-none absolute -right-[18px] z-10 flex size-9 items-center justify-center rounded-full border border-icon-muted/50 ${
+        className={`pointer-events-none absolute -right-[18px] z-10 size-9 transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:translate-x-2 group-hover/hero:translate-y-1.5 ${
           hasStatusBar ? "bottom-14" : "bottom-5"
         }`}
       >
-        <span className="size-[18px] rounded-full border-[1.5px] border-icon" />
-      </span>
+        <span
+          style={{ "--accent-delay": "520ms" } as CSSProperties}
+          className="hero-shape-ring flex size-full items-center justify-center rounded-full border border-icon-muted/50"
+        >
+          <span
+            style={{ "--accent-delay": "520ms" } as CSSProperties}
+            className="hero-shape-ring-inner size-[18px] rounded-full border-[1.5px] border-icon"
+          />
+        </span>
+      </div>
 
       {/* Bottom-left smooth double sine wave */}
-      <svg
+      <div
         aria-hidden
-        width="112"
-        height="28"
-        viewBox="0 0 112 28"
-        fill="none"
-        style={{ "--accent-delay": "440ms" } as CSSProperties}
-        className={`hero-float-wave pointer-events-none absolute -left-9 z-10 text-icon ${
+        className={`pointer-events-none absolute -left-9 z-10 text-icon transition-[translate] duration-500 ease-[cubic-bezier(0.16,1,0.3,1)] group-hover/hero:-translate-x-2 group-hover/hero:translate-y-1 ${
           hasStatusBar ? "bottom-[72px]" : "bottom-8"
         }`}
       >
-        <path
-          pathLength={1}
-          d="M1 9 C 11 0, 21 0, 31 9 S 51 18, 61 9 S 81 0, 91 9 S 105 16, 111 11"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity="0.85"
-          className="draw-line [animation-delay:420ms]"
-        />
-        <path
-          pathLength={1}
-          d="M1 19 C 11 10, 21 10, 31 19 S 51 28, 61 19 S 81 10, 91 19 S 105 26, 111 21"
-          stroke="currentColor"
-          strokeWidth="1.2"
-          strokeLinecap="round"
-          opacity="0.38"
-          className="draw-line [animation-delay:540ms]"
-        />
-      </svg>
+        <svg
+          width="112"
+          height="28"
+          viewBox="0 0 112 28"
+          fill="none"
+          style={{ "--accent-delay": "440ms" } as CSSProperties}
+          className="hero-shape-wave"
+        >
+          <path
+            pathLength={1}
+            d="M1 9 C 11 0, 21 0, 31 9 S 51 18, 61 9 S 81 0, 91 9 S 105 16, 111 11"
+            stroke="currentColor"
+            strokeWidth="1.5"
+            strokeLinecap="round"
+            opacity="0.85"
+            className="draw-line [animation-delay:420ms]"
+          />
+          <path
+            pathLength={1}
+            d="M1 19 C 11 10, 21 10, 31 19 S 51 28, 61 19 S 81 10, 91 19 S 105 26, 111 21"
+            stroke="currentColor"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+            opacity="0.38"
+            className="draw-line [animation-delay:540ms]"
+          />
+        </svg>
+      </div>
 
       {/* Terminal Card */}
       <div className="hero-card-in relative z-[1]">
