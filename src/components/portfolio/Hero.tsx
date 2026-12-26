@@ -13,67 +13,131 @@ function HeroTerminalCard({ profile }: { profile: PublicProfile }) {
   const hasStatusBar = Boolean(profile.role_badge || profile.location);
 
   return (
-    <div className="relative w-full max-w-[420px] px-4 py-4 tablet:px-6">
-      {/* Aksen monokrom tombol PS & gelombang di belakang kartu */}
-      <svg
-        viewBox="0 0 468 420"
-        fill="none"
+    <div className="relative w-full max-w-[380px]">
+      {/* Kotak outline dekoratif di belakang sudut kanan atas kartu */}
+      <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 size-full text-icon-muted/50"
+        className="pointer-events-none absolute -top-5 -right-5 size-16 rounded-[2px] border border-subtle/80"
+      />
+
+      {/* Aksen monokrom tombol PS yang melintasi tepi kartu (sesuai frame FigCraft) */}
+      <svg
+        aria-hidden
+        width="16"
+        height="16"
+        viewBox="0 0 16 16"
+        fill="none"
+        className="pointer-events-none absolute top-14 -left-2.5 z-10 text-icon"
       >
-        {/* Kotak outline kecil kanan atas */}
-        <rect x="412" y="14" width="38" height="38" stroke="currentColor" strokeWidth="1.5" />
-        {/* △ kiri atas */}
-        <polygon points="16,136 28,116 40,136" stroke="currentColor" strokeWidth="1.5" />
-        {/* × kanan tengah */}
-        <path d="M430 220L446 236M446 220L430 236" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
-        {/* ◯ kanan bawah */}
-        <circle cx="436" cy="322" r="14" stroke="currentColor" strokeWidth="1.5" />
-        <circle cx="436" cy="322" r="7" stroke="currentColor" strokeWidth="1" opacity="0.6" />
-        {/* Gelombang halus kiri bawah */}
-        <path
-          d="M4 338c14-12 28 12 42 0s28 12 42 0"
+        <polygon points="8,1.5 14.5,13 1.5,13" fill="currentColor" />
+        <polygon
+          points="9,3.5 14.5,14 3.5,14"
           stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-        />
-        <path
-          d="M4 356c14-12 28 12 42 0s28 12 42 0"
-          stroke="currentColor"
-          strokeWidth="1.5"
-          strokeLinecap="round"
-          opacity="0.6"
+          strokeWidth="0.75"
+          opacity="0.35"
         />
       </svg>
 
-      <div className="relative overflow-hidden rounded-md border border-subtle bg-section shadow-dialog">
-        <div className="relative flex items-center justify-center border-b border-subtle px-4 py-2.5">
+      <span
+        aria-hidden
+        className="pointer-events-none absolute top-12 -right-1.5 z-10 size-2.5 bg-icon"
+      />
+
+      <svg
+        aria-hidden
+        width="20"
+        height="22"
+        viewBox="0 0 20 22"
+        fill="none"
+        className="pointer-events-none absolute top-1/2 -right-2.5 z-10 -translate-y-1/2 text-icon"
+      >
+        <path
+          d="M2 2L14 14M14 2L2 14"
+          stroke="currentColor"
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <path
+          d="M11 12L18 19M18 12L11 19"
+          stroke="currentColor"
+          strokeWidth="1"
+          strokeLinecap="round"
+          opacity="0.45"
+        />
+      </svg>
+
+      <span
+        aria-hidden
+        className="pointer-events-none absolute -right-2.5 bottom-7 z-10 flex size-[22px] items-center justify-center rounded-full border border-icon-muted/40 bg-page"
+      >
+        <span className="size-3 rounded-full border border-icon" />
+      </span>
+
+      <svg
+        aria-hidden
+        width="56"
+        height="18"
+        viewBox="0 0 56 18"
+        fill="none"
+        className="pointer-events-none absolute bottom-12 -left-5 z-10 text-icon"
+      >
+        <path
+          d="M1 7l5.5-5L12 7l5.5-5L23 7l5.5-5L34 7l5.5-5L45 7l5.5-5L55 6"
+          stroke="currentColor"
+          strokeWidth="1.3"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          opacity="0.85"
+        />
+        <path
+          d="M1 14l5.5-5L12 14l5.5-5L23 14l5.5-5L34 14l5.5-5L45 14l5.5-5L55 13"
+          stroke="currentColor"
+          strokeWidth="1"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+          opacity="0.35"
+        />
+      </svg>
+
+      <div className="relative z-[1] overflow-hidden rounded-md border border-subtle bg-section">
+        <div className="relative flex items-center justify-center border-b border-subtle bg-section px-4 py-2.5">
           <div className="absolute left-4 flex items-center gap-1.5" aria-hidden>
-            <span className="size-2.5 rounded-full bg-icon-muted/40" />
-            <span className="size-2.5 rounded-full bg-icon-muted/40" />
-            <span className="size-2.5 rounded-full bg-icon-muted/40" />
+            <span className="size-2 rounded-full bg-icon-muted/50" />
+            <span className="size-2 rounded-full bg-icon-muted/50" />
+            <span className="size-2 rounded-full bg-icon-muted/50" />
           </div>
           <span className="truncate text-caption text-muted">profile.png — arykurnia</span>
         </div>
 
-        <div className="relative aspect-[4/3.6] w-full overflow-hidden bg-page/40">
+        <div className="relative aspect-[1/1.05] w-full overflow-hidden bg-page">
+          <svg
+            viewBox="0 0 380 400"
+            fill="none"
+            preserveAspectRatio="none"
+            aria-hidden
+            className="pointer-events-none absolute inset-0 size-full text-icon-muted opacity-[0.12]"
+          >
+            <path d="M-10 210c65-36 130 36 195 0s130 36 205 0" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M-10 250c65-36 130 36 195 0s130 36 205 0" stroke="currentColor" strokeWidth="1.2" />
+            <path d="M-10 290c65-36 130 36 195 0s130 36 205 0" stroke="currentColor" strokeWidth="1.2" />
+          </svg>
           {profile.photo && (
             <ApiImage
               image={profile.photo}
               alt="Ary Kurnia"
               sizes="(min-width: 768px) 360px, 0px"
               priority
-              className="size-full animate-fade-slow bg-transparent object-contain object-bottom [animation-delay:250ms]"
+              className="relative z-[1] size-full animate-fade-slow bg-transparent object-contain object-bottom [animation-delay:250ms]"
             />
           )}
           <div
             aria-hidden
-            className="pointer-events-none absolute inset-x-0 bottom-0 h-20 bg-gradient-to-t from-section via-section/50 to-transparent"
+            className="pointer-events-none absolute inset-x-0 bottom-0 z-[2] h-24 bg-gradient-to-t from-section via-section/70 to-transparent"
           />
         </div>
 
         {hasStatusBar && (
-          <div className="flex items-center justify-between gap-4 border-t border-subtle px-4 py-2.5 text-caption text-muted">
+          <div className="flex items-center justify-between gap-4 border-t border-subtle bg-section px-4 py-2.5 text-caption text-muted">
             <span className="truncate">{profile.role_badge ?? ""}</span>
             <span className="shrink-0">{profile.location ?? ""}</span>
           </div>

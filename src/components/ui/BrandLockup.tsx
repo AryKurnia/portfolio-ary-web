@@ -1,42 +1,48 @@
 import { cn } from "@/lib/cn";
 
 /**
- * Ikon merek "^|<" (monogram A K gaya leetspeak) selaras dengan `public/favicon.svg`.
- * Memakai `currentColor` agar otomatis mengikuti mode Dark/Light.
+ * Ikon merek "^|<" versi pixel-art 16×16 yang diambil persis dari bitmap `public/favicon.ico`
+ * (`Brand/Icon 16` / `Brand/Icon 32`). Memakai `currentColor` & `crispEdges` agar tajam
+ * pada kelipatan 16 px / 32 px serta otomatis mengikuti mode Dark/Light.
  */
-export function BrandMark({ size = 24, className }: { size?: number; className?: string }) {
+export function BrandMark({ size = 32, className }: { size?: number; className?: string }) {
   return (
     <svg
       width={size}
       height={size}
-      viewBox="0 0 32 32"
-      fill="none"
+      viewBox="0 0 16 16"
+      fill="currentColor"
+      shapeRendering="crispEdges"
       aria-hidden
       focusable="false"
       className={cn("shrink-0", className)}
     >
-      <path
-        d="M5 19L9.5 14.5L14 19"
-        stroke="currentColor"
-        strokeWidth="2.8"
-        strokeLinecap="square"
-      />
-      <path d="M18.5 10V22" stroke="currentColor" strokeWidth="2.8" strokeLinecap="square" />
-      <path
-        d="M27 11.5L21.5 16L27 20.5"
-        stroke="currentColor"
-        strokeWidth="2.8"
-        strokeLinecap="square"
-      />
+      {/* Caret ^ */}
+      <rect x="3" y="5" width="1" height="1" />
+      <rect x="2" y="6" width="3" height="1" />
+      <rect x="1" y="7" width="2" height="1" />
+      <rect x="4" y="7" width="2" height="1" />
+      {/* Bar | */}
+      <rect x="7" y="3" width="2" height="10" />
+      {/* Angle < */}
+      <rect x="13" y="3" width="2" height="1" />
+      <rect x="12" y="4" width="2" height="1" />
+      <rect x="11" y="5" width="2" height="1" />
+      <rect x="10" y="6" width="2" height="1" />
+      <rect x="10" y="7" width="1" height="2" />
+      <rect x="10" y="9" width="2" height="1" />
+      <rect x="11" y="10" width="2" height="1" />
+      <rect x="12" y="11" width="2" height="1" />
+      <rect x="13" y="12" width="2" height="1" />
     </svg>
   );
 }
 
-/** `Brand/Lockup`: ikon "^|<" + nama ("Ary Kurnia"). */
+/** `Brand/Lockup`: ikon pixel "^|<" (default 32 px = 2× grid 16 px) + nama ("Ary Kurnia"). */
 export function BrandLockup({
   name = "Ary Kurnia",
   showName = true,
-  size = 24,
+  size = 32,
   className,
 }: {
   name?: string;

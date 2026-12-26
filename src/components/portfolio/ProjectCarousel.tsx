@@ -7,14 +7,16 @@ import { ProjectCard } from "./ProjectCard";
 
 /**
  * Carousel mobile: kartu 240 px + peek, scroll-snap, `Pagination Dots`
- * (jumlah titik = jumlah kartu). Tablet/desktop memakai grid (lihat ProjectSection).
+ * (jumlah titik = jumlah kartu). Tablet/desktop memakai grid.
  */
 export function ProjectCarousel({
   projects,
   trailing,
+  onOpenProject,
 }: {
   projects: PublicProject[];
   trailing?: React.ReactNode;
+  onOpenProject?: (project: PublicProject) => void;
 }) {
   const track = useRef<HTMLUListElement>(null);
   const [active, setActive] = useState(0);
@@ -49,7 +51,12 @@ export function ProjectCarousel({
       >
         {projects.map((p) => (
           <li key={p.id} className="w-[240px] shrink-0 snap-start">
-            <ProjectCard project={p} compact className="h-full" />
+            <ProjectCard
+              project={p}
+              compact
+              className="h-full"
+              onOpen={onOpenProject ? () => onOpenProject(p) : undefined}
+            />
           </li>
         ))}
       </ul>
