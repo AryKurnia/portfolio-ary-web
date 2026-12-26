@@ -13,8 +13,7 @@ import { SiteFooter } from "@/components/portfolio/SiteFooter";
 import { SiteHeader } from "@/components/portfolio/SiteHeader";
 import { SkillChip } from "@/components/portfolio/SkillChip";
 import { getPortfolio } from "@/lib/api/public";
-
-const SITE_NAME = "Ary Kurnia";
+import { safeJsonLd, SITE_DESCRIPTION, SITE_NAME, SITE_TITLE, SITE_URL } from "@/lib/site";
 
 /** Halaman portofolio: satu request `GET /portfolio`, dirender server dan di-cache (ISR). */
 async function PortfolioHome() {
@@ -25,10 +24,59 @@ async function PortfolioHome() {
   const hasCertificates = certificates.length > 0;
   const sections = hasCertificates ? SECTIONS : SECTIONS.filter((id) => id !== "certificates");
 
+  const structuredData = {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "WebSite",
+        "@id": `${SITE_URL}/#website`,
+        url: SITE_URL,
+        name: SITE_NAME,
+        description: SITE_DESCRIPTION,
+        inLanguage: "id",
+      },
+      {
+        "@type": "Person",
+        "@id": `${SITE_URL}/#person`,
+        name: SITE_NAME,
+        url: SITE_URL,
+        jobTitle: profile.role_badge || "Web & Back-End Developer",
+        description: profile.about || SITE_DESCRIPTION,
+        ...(profile.photo?.url ? { image: profile.photo.url } : {}),
+        ...(profile.email ? { email: `mailto:${profile.email}` } : {}),
+        ...(profile.location
+          ? { address: { "@type": "PostalAddress", addressLocality: profile.location } }
+          : {}),
+        sameAs: social_links.map((s) => s.url),
+        knowsAbout: skills.map((s) => s.name),
+        ...(timeline.education.length > 0
+          ? {
+              alumniOf: timeline.education.map((edu) => ({
+                "@type": "EducationalOrganization",
+                name: edu.name,
+              })),
+            }
+          : {}),
+      },
+      {
+        "@type": "ProfilePage",
+        "@id": `${SITE_URL}/#profilepage`,
+        url: SITE_URL,
+        name: SITE_TITLE,
+        mainEntity: { "@id": `${SITE_URL}/#person` },
+        isPartOf: { "@id": `${SITE_URL}/#website` },
+      },
+    ],
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(structuredData) }}
+      />
       <SiteHeader name={SITE_NAME} sections={sections} socialLinks={social_links} />
-      <main>
+      <main id="main-content">
         <Hero profile={profile} socialLinks={social_links} />
 
         <Section id="about-me" tone="secondary" intro={profile.about} />

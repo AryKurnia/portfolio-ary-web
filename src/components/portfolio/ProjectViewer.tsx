@@ -126,8 +126,23 @@ function ProjectViewerBody({
   useEffect(() => {
     if (gallery.length <= 1) return;
     function onKey(e: KeyboardEvent) {
-      if (e.key === "ArrowLeft") goToImage(safeIndex - 1);
-      else if (e.key === "ArrowRight") goToImage(safeIndex + 1);
+      const target = e.target as HTMLElement | null;
+      if (
+        target &&
+        (target.isContentEditable ||
+          target.tagName === "INPUT" ||
+          target.tagName === "TEXTAREA" ||
+          target.tagName === "SELECT")
+      ) {
+        return;
+      }
+      if (e.key === "ArrowLeft") {
+        e.preventDefault();
+        goToImage(safeIndex - 1);
+      } else if (e.key === "ArrowRight") {
+        e.preventDefault();
+        goToImage(safeIndex + 1);
+      }
     }
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -174,6 +189,7 @@ function ProjectViewerBody({
                 className="tablet:hidden"
                 onTouchStart={() => setPaused(true)}
                 onTouchEnd={() => setPaused(false)}
+                onTouchCancel={() => setPaused(false)}
               >
                 <div
                   ref={mobileTrackRef}

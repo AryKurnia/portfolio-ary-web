@@ -51,7 +51,7 @@ export function ProjectCard({
   const imageContent = cover ? (
     <ApiImage
       image={cover}
-      alt=""
+      alt={project.title}
       sizes="(min-width: 1200px) 359px, (min-width: 768px) 50vw, 240px"
       className={cn(
         "w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]",

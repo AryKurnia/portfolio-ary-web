@@ -222,6 +222,12 @@ export function SiteHeader({
 
   return (
     <>
+      <a
+        href="#main-content"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[70] focus:rounded-sm focus:bg-button focus:px-4 focus:py-2 focus:text-btn focus:text-on-button"
+      >
+        Skip to content
+      </a>
       <SectionRail sections={sections} active={active} />
       <header
         className={cn(

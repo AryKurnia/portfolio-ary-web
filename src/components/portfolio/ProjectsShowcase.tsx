@@ -137,7 +137,9 @@ function useProjectViewer(projects: PublicProject[]) {
   function close() {
     setActive(null);
     setMissing(false);
-    writeProjectIdToUrl(null);
+    if (typeof window !== "undefined" && new URLSearchParams(window.location.search).has("project")) {
+      writeProjectIdToUrl(null, true);
+    }
   }
 
   return { active, missing, open, select, close };

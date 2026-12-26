@@ -132,10 +132,12 @@ function TimelineGroup({ org, last, index }: { org: PublicOrganization; last: bo
 }
 
 export function TimelineList({ orgs }: { orgs: PublicOrganization[] }) {
+  const validOrgs = orgs.filter((org) => org.positions.length > 0);
+  if (validOrgs.length === 0) return null;
   return (
     <ul className="flex flex-col">
-      {orgs.map((org, i) => {
-        const last = i === orgs.length - 1;
+      {validOrgs.map((org, i) => {
+        const last = i === validOrgs.length - 1;
         return org.positions.length > 1 ? (
           <TimelineGroup key={org.id} org={org} last={last} index={i} />
         ) : (

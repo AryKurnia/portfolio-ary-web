@@ -38,19 +38,20 @@ export function ExperienceColumn({
     };
   }, [orgs]);
 
-  if (orgs.length === 0) return null;
+  const validOrgs = orgs.filter((org) => org.positions.length > 0);
+  if (validOrgs.length === 0) return null;
 
   return (
     <div style={{ "--tl-col": column } as React.CSSProperties} className="flex flex-col">
       <div className="flex items-baseline justify-between border-b border-subtle pb-3">
         <h3 className="text-title">{title}</h3>
-        <span className="text-caption text-muted">{String(orgs.length).padStart(2, "0")}</span>
+        <span className="text-caption text-muted">{String(validOrgs.length).padStart(2, "0")}</span>
       </div>
       <div
         ref={scrollRef}
         className="timeline-scroll mt-5 tablet:max-h-[420px] tablet:overflow-y-auto tablet:pr-3"
       >
-        <TimelineList orgs={orgs} />
+        <TimelineList orgs={validOrgs} />
       </div>
       {canScrollMore && (
         <div className="mt-2 hidden items-center justify-between border-t border-subtle pt-2.5 text-caption text-muted tablet:flex">

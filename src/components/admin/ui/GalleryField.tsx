@@ -163,10 +163,12 @@ export function GalleryField({
           next.push(uploaded);
         }
       }
-      onChange(next);
     } catch (e) {
       setLocalError(uploadError(e));
     } finally {
+      if (next.length !== value.length) {
+        onChange(next);
+      }
       setUploading(false);
       onBusyChange?.(false);
       if (inputRef.current) inputRef.current.value = "";

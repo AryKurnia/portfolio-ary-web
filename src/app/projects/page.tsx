@@ -20,10 +20,29 @@ import {
 } from "@/lib/api/public";
 import type { PublicSkill } from "@/lib/api/types";
 import { cn } from "@/lib/cn";
+import { safeJsonLd, SITE_NAME, SITE_URL } from "@/lib/site";
 
-export const metadata: Metadata = { title: "Projects" };
+const PROJECTS_DESCRIPTION =
+  "Arsip proyek web, REST API, dan open-source yang pernah dikerjakan oleh Ary Kurnia.";
 
-const SITE_NAME = "Ary Kurnia";
+export const metadata: Metadata = {
+  title: "Projects",
+  description: PROJECTS_DESCRIPTION,
+  alternates: { canonical: "/projects" },
+  openGraph: {
+    type: "website",
+    locale: "id_ID",
+    url: `${SITE_URL}/projects`,
+    siteName: SITE_NAME,
+    title: `Projects · ${SITE_NAME}`,
+    description: PROJECTS_DESCRIPTION,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `Projects · ${SITE_NAME}`,
+    description: PROJECTS_DESCRIPTION,
+  },
+};
 
 function parsePage(value: string | string[] | undefined) {
   const n = Number(Array.isArray(value) ? value[0] : value);
@@ -100,9 +119,36 @@ async function ProjectList({
 
   const { data, meta } = result;
   const totalPages = Math.max(1, Math.ceil(meta.total / meta.limit));
+  const projectsJsonLd = {
+    "@context": "https://schema.org",
+    "@type": "CollectionPage",
+    url: `${SITE_URL}${pageHref(page, type)}`,
+    name: `Projects · ${SITE_NAME}`,
+    description: PROJECTS_DESCRIPTION,
+    mainEntity: {
+      "@type": "ItemList",
+      numberOfItems: meta.total,
+      itemListElement: data.map((p, idx) => ({
+        "@type": "ListItem",
+        position: (page - 1) * meta.limit + idx + 1,
+        item: {
+          "@type": p.repo_url ? "SoftwareSourceCode" : "CreativeWork",
+          name: p.title,
+          description: p.description,
+          url: p.link_url || p.repo_url || `${SITE_URL}/projects?project=${p.id}`,
+          ...(p.repo_url ? { codeRepository: p.repo_url } : {}),
+          author: { "@type": "Person", name: SITE_NAME, url: SITE_URL },
+        },
+      })),
+    },
+  };
 
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: safeJsonLd(projectsJsonLd) }}
+      />
       <p className="mt-4 text-caption text-muted">
         {meta.total} {meta.total === 1 ? "project" : "projects"}
       </p>
@@ -114,8 +160,8 @@ async function ProjectList({
           className={cn(
             "inline-flex h-9 items-center rounded-sm px-3 text-label transition-colors",
             type === "all"
-              ? "bg-surface font-bold text-fg"
-              : "text-muted hover:bg-surface hover:text-fg",
+              ? "bg-surface font-bold text-fg light:bg-skeleton/70"
+              : "text-muted hover:bg-surface hover:text-fg light:hover:bg-skeleton/50",
           )}
         >
           All · {allTotal}
@@ -126,13 +172,15 @@ async function ProjectList({
           className={cn(
             "inline-flex h-9 items-center rounded-sm px-3 text-label transition-colors",
             type === "open-source"
-              ? "bg-surface font-bold text-fg"
-              : "text-muted hover:bg-surface hover:text-fg",
+              ? "bg-surface font-bold text-fg light:bg-skeleton/70"
+              : "text-muted hover:bg-surface hover:text-fg light:hover:bg-skeleton/50",
           )}
         >
           Open source · {openSourceTotal}
         </Link>
       </nav>
+
+      <h2 className="sr-only">Project list</h2>
 
       {data.length === 0 ? (
         <p className="mt-8 rounded-md border border-dashed border-subtle px-6 py-10 text-center text-body-sm text-muted tablet:mt-10">
@@ -177,7 +225,7 @@ export default function ProjectsPage({ searchParams }: PageProps<"/projects">) {
   return (
     <div className="flex min-h-dvh flex-col">
       <TopBar name={SITE_NAME} />
-      <main className="mx-auto w-full max-w-[1366px] flex-1 px-6 pt-6 pb-16 tablet:px-10 tablet:pt-10 tablet:pb-20 desktop:px-30 desktop:pt-12 desktop:pb-24">
+      <main id="main-content" className="mx-auto w-full max-w-[1366px] flex-1 px-6 pt-6 pb-16 tablet:px-10 tablet:pt-10 tablet:pb-20 desktop:px-30 desktop:pt-12 desktop:pb-24">
         <BackLink />
         <h1 className="mt-6 text-heading tablet:mt-8 tablet:text-display desktop:mt-10">#project</h1>
         <Suspense>
