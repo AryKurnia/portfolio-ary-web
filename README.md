@@ -21,7 +21,7 @@ Backend: daftarkan `http://localhost:5173` di `CORS_ORIGINS` backend (lokal bole
 | `NEXT_PUBLIC_API_URL` | saat **build** (tertanam di bundle) | Alamat API yang dibuka browser (admin) dan, bila `API_INTERNAL_URL` kosong, juga server Next |
 | `API_INTERNAL_URL` | saat runtime (opsional) | Alamat API khusus untuk server Next (SSR/ISR, `/admin/revalidate`), mis. `http://127.0.0.1:3000/api/v1` di Docker. Tidak pernah masuk bundle browser |
 
-> `npm run build` merender halaman utama saat build, jadi **API harus berjalan dan bisa dijangkau saat build**.
+> `npm run build` dapat dijalankan tanpa API yang sedang aktif (halaman utama memuat data dari API saat runtime lalu di-cache server selama 60 detik / ISR).
 
 | Script | Fungsi |
 |---|---|
@@ -117,3 +117,8 @@ Salin `.next/standalone/` ke server, lalu `PORT=5173 HOSTNAME=127.0.0.1 node ser
 | `/dev/components` | Galeri komponen dengan data dummy (hanya `npm run dev`, 404 di production) |
 
 > Setelah mengubah token di `globals.css`, restart `npm run dev` — cache Tailwind di Turbopack kadang tidak memuat token baru.
+
+## Kontribusi & Rilis
+
+- Standar commit message (**Conventional Commits**): [`docs/Commit-convention.md`](docs/Commit-convention.md)
+- Alur CI/CD, auto-versioning (`release-please`), dan publikasi image GHCR: [`docs/RELEASE.md`](docs/RELEASE.md)

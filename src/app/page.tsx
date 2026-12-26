@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { io } from "next/cache";
 import { ArrowRightIcon } from "@/components/icons";
 import { CertificateList } from "@/components/portfolio/Certificates";
 import { ExperienceColumn } from "@/components/portfolio/ExperienceColumn";
@@ -16,7 +18,9 @@ import { getPortfolio } from "@/lib/api/public";
 const SITE_NAME = "Ary Kurnia";
 
 /** Halaman portofolio: satu request `GET /portfolio`, dirender server dan di-cache (ISR). */
-export default async function Home() {
+async function PortfolioHome() {
+  // Tunda render ke request-time agar `next build` (CI/Docker) tidak bergantung pada API aktif.
+  await io();
   const { profile, skills, projects, timeline, social_links, certificates } = await getPortfolio();
   // Tanpa sertifikat terbit: section & tautannya disembunyikan, latar contact-me tetap berselang-seling.
   const hasCertificates = certificates.length > 0;
@@ -118,5 +122,13 @@ export default async function Home() {
       </main>
       <ScrollReveal />
     </>
+  );
+}
+
+export default function Home() {
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-page" aria-busy="true" />}>
+      <PortfolioHome />
+    </Suspense>
   );
 }

@@ -18,5 +18,10 @@ frontend-handoff/.mcp.json
 Dockerfile
 docker-compose.yml
 .dockerignore
+.github
+release-please-config.json
+.release-please-manifest.json
+CHANGELOG.md
+docs
 README.md
 AGENTS.md

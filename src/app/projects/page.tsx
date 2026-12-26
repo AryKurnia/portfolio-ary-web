@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { io } from "next/cache";
 import { Suspense } from "react";
 import { ProjectCard, ProjectCardSkeleton } from "@/components/portfolio/ProjectCard";
 import { TopBar } from "@/components/portfolio/TopBar";
@@ -24,6 +25,7 @@ const grid = "grid grid-cols-1 gap-4 tablet:grid-cols-2 tablet:gap-6 desktop:gri
 
 /** Intro diambil dari cache portofolio (tidak bergantung URL → ikut App Shell). */
 async function Intro() {
+  await io();
   let intro: string | null = null;
   try {
     intro = (await getPortfolio()).profile.project_intro;
