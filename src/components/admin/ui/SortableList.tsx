@@ -5,7 +5,8 @@ import {
   DndContext,
   KeyboardSensor,
   MeasuringStrategy,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   useSensor,
   useSensors,
   type DragEndEvent,
@@ -40,9 +41,16 @@ export function SortableList<T extends { id: number }>({
   className?: string;
 }) {
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
+    useSensor(MouseSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  function onDragStart() {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(15);
+    }
+  }
 
   function onDragEnd({ active, over }: DragEndEvent) {
     if (!over || active.id === over.id) return;
@@ -55,6 +63,7 @@ export function SortableList<T extends { id: number }>({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCenter}
+      onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       // ukur ulang posisi item selama drag: saat halaman ter-scroll (mis. drag keyboard
       // di tepi layar), koordinat lama membuat item melompat ke posisi yang salah
@@ -90,11 +99,20 @@ function SortableRow({
     <li
       ref={setNodeRef}
       style={{ transform: CSS.Translate.toString(transform), transition }}
-      className={cn("relative", isDragging && "z-10 opacity-80")}
+      className={cn(
+        "relative transition-shadow",
+        isDragging && "z-20 scale-[1.015] touch-none rounded-sm shadow-dialog ring-1 ring-strong/60",
+      )}
     >
       {children(
         disabled ? undefined : (
-          <GripHandle ref={setActivatorNodeRef} label={label} {...attributes} {...listeners} />
+          <GripHandle
+            ref={setActivatorNodeRef}
+            label={label}
+            dragging={isDragging}
+            {...attributes}
+            {...listeners}
+          />
         ),
       )}
     </li>

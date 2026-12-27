@@ -99,14 +99,21 @@ export function ListItemSkeleton() {
   );
 }
 
-export function GripHandle(props: React.ComponentProps<"button"> & { label: string }) {
-  const { label, className, ...rest } = props;
+export function GripHandle(
+  props: React.ComponentProps<"button"> & { label: string; dragging?: boolean },
+) {
+  const { label, dragging = false, className, onContextMenu, ...rest } = props;
   return (
     <button
       type="button"
       aria-label={`Reorder ${label}`}
+      onContextMenu={(e) => {
+        e.preventDefault();
+        onContextMenu?.(e);
+      }}
       className={cn(
-        "flex h-11 w-6 shrink-0 cursor-grab touch-none items-center justify-center rounded-sm text-icon-muted hover:text-icon active:cursor-grabbing",
+        "flex h-11 w-6 shrink-0 cursor-grab select-none items-center justify-center rounded-sm hover:text-icon active:cursor-grabbing",
+        dragging ? "touch-none text-icon" : "touch-pan-y text-icon-muted",
         className,
       )}
       {...rest}

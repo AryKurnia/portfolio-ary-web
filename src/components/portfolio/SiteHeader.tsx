@@ -128,6 +128,7 @@ export function SiteHeader({
   const raf1Ref = useRef<number | null>(null);
   const raf2Ref = useRef<number | null>(null);
   const closeTimerRef = useRef<number | null>(null);
+  const restoreFocusRef = useRef(true);
 
   const clearDrawerTimers = useCallback(() => {
     if (raf1Ref.current !== null) {
@@ -144,7 +145,19 @@ export function SiteHeader({
     }
   }, []);
 
-  useEffect(() => clearDrawerTimers, [clearDrawerTimers]);
+  const resetDrawerImmediate = useCallback(() => {
+    clearDrawerTimers();
+    setDrawerPhase("closed");
+  }, [clearDrawerTimers]);
+
+  // Saat rute berpindah dan halaman `/` disembunyikan Next.js `<Activity>`,
+  // pastikan timer & state drawer selalu di-reset agar saat kembali halaman tidak freeze.
+  useLayoutEffect(() => {
+    return () => {
+      clearDrawerTimers();
+      setDrawerPhase("closed");
+    };
+  }, [clearDrawerTimers]);
 
   useEffect(() => {
     function onScroll() {
@@ -186,23 +199,34 @@ export function SiteHeader({
     (restoreFocus = true) => {
       if (drawerPhase === "closed" || drawerPhase === "closing") return;
       clearDrawerTimers();
+      restoreFocusRef.current = restoreFocus;
       if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
         setDrawerPhase("closed");
         if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
         return;
       }
       setDrawerPhase("closing");
-      closeTimerRef.current = window.setTimeout(() => {
-        closeTimerRef.current = null;
-        setDrawerPhase("closed");
-        if (restoreFocus) triggerRef.current?.focus({ preventScroll: true });
-      }, 260);
     },
     [clearDrawerTimers, drawerPhase],
   );
 
   useEffect(() => {
-    if (!isDrawerMounted) return;
+    if (drawerPhase !== "closing") return;
+    closeTimerRef.current = window.setTimeout(() => {
+      closeTimerRef.current = null;
+      setDrawerPhase("closed");
+      if (restoreFocusRef.current) triggerRef.current?.focus({ preventScroll: true });
+    }, 260);
+    return () => {
+      if (closeTimerRef.current !== null) {
+        window.clearTimeout(closeTimerRef.current);
+        closeTimerRef.current = null;
+      }
+    };
+  }, [drawerPhase]);
+
+  useEffect(() => {
+    if (!isDrawerExpanded) return;
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     function onKey(e: KeyboardEvent) {
@@ -213,7 +237,7 @@ export function SiteHeader({
       document.body.style.overflow = prevOverflow;
       document.removeEventListener("keydown", onKey);
     };
-  }, [isDrawerMounted, closeDrawer]);
+  }, [isDrawerExpanded, closeDrawer]);
 
   useEffect(() => {
     if (drawerPhase !== "open") return;
@@ -290,7 +314,12 @@ export function SiteHeader({
       </header>
 
       {isDrawerMounted && (
-        <div className="fixed inset-0 z-50 desktop:hidden">
+        <div
+          className={cn(
+            "fixed inset-0 z-50 desktop:hidden",
+            isDrawerClosing && "pointer-events-none",
+          )}
+        >
           <div
             className={cn(
               "absolute inset-0 bg-black/60 transition-opacity will-change-[opacity]",
@@ -375,7 +404,7 @@ export function SiteHeader({
               <Link
                 href="/projects"
                 onClick={() => {
-                  closeDrawer(false);
+                  resetDrawerImmediate();
                   trackEvent({
                     type: "project_archive",
                     path: window.location.pathname,

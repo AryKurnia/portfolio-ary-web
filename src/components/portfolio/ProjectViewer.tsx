@@ -544,7 +544,12 @@ export function ProjectViewer({
   const isOpen = phase === "open";
 
   return createPortal(
-    <div className="fixed inset-0 z-[60] flex items-center justify-center tablet:p-6 desktop:p-10">
+    <div
+      className={cn(
+        "fixed inset-0 z-[60] flex items-center justify-center tablet:p-6 desktop:p-10",
+        phase === "closing" && "pointer-events-none",
+      )}
+    >
       <div
         className={cn(
           "absolute inset-0 bg-black/80 transition-opacity duration-[240ms] ease-out will-change-[opacity] light:bg-black/55",
