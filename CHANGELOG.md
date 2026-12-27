@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.3](https://github.com/AryKurnia/portfolio-ary-web/compare/v2.0.2...v2.0.3) (2026-12-27)
+
+
+### Bug Fixes
+
+* **admin:** eliminate post-drop falling animation in sortable lists a… ([3395011](https://github.com/AryKurnia/portfolio-ary-web/commit/3395011cf597635d903826c4047cf21d17f11b29))
+* **admin:** eliminate post-drop falling animation in sortable lists and gallery ([75cab04](https://github.com/AryKurnia/portfolio-ary-web/commit/75cab04e7e9320feaba213889343d788b366815c))
+
 ## [2.0.2](https://github.com/AryKurnia/portfolio-ary-web/compare/v2.0.1...v2.0.2) (2026-12-27)
 
 
