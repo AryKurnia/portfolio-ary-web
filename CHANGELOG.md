@@ -1,5 +1,13 @@
 # Changelog
 
+## [2.0.2](https://github.com/AryKurnia/portfolio-ary-web/compare/v2.0.1...v2.0.2) (2026-12-27)
+
+
+### Bug Fixes
+
+* **ui:** fix mobile back freeze, auto-scroll admin section tabs, and … ([047d940](https://github.com/AryKurnia/portfolio-ary-web/commit/047d9401ea3f682c0e51d4d2cecd1f939da336cf))
+* **ui:** fix mobile back freeze, auto-scroll admin section tabs, and add press-and-hold drag ([c214043](https://github.com/AryKurnia/portfolio-ary-web/commit/c214043e1cc1b6f1c0498c8ff65a1c79d8e2611c))
+
 ## [2.0.1](https://github.com/AryKurnia/portfolio-ary-web/compare/v2.0.0...v2.0.1) (2026-12-26)
 
 
