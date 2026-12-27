@@ -3,7 +3,8 @@
 import {
   DndContext,
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCenter,
   useSensor,
   useSensors,
@@ -67,12 +68,15 @@ function SortableTile({
     <div
       ref={setNodeRef}
       style={{ transform: CSS.Transform.toString(transform), transition }}
+      onContextMenu={(e) => e.preventDefault()}
       {...attributes}
       {...listeners}
       className={cn(
-        "group relative aspect-[1.72/1] cursor-grab touch-none overflow-hidden rounded-sm bg-page active:cursor-grabbing",
+        "group relative aspect-[1.72/1] cursor-grab select-none overflow-hidden rounded-sm bg-page active:cursor-grabbing",
         isCover ? "border-2 border-strong" : "border border-subtle hover:border-strong/50",
-        isDragging && "z-20 opacity-80 shadow-dialog",
+        isDragging
+          ? "z-20 scale-[1.03] touch-none opacity-95 shadow-dialog ring-2 ring-strong"
+          : "touch-pan-y",
       )}
     >
       {/* eslint-disable-next-line @next/next/no-img-element -- pratinjau hasil upload */}
@@ -127,9 +131,16 @@ export function GalleryField({
   const shownError = localError ?? error;
 
   const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(MouseSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
+    useSensor(TouchSensor, { activationConstraint: { delay: 250, tolerance: 8 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
+
+  function handleDragStart() {
+    if (typeof navigator !== "undefined" && typeof navigator.vibrate === "function") {
+      navigator.vibrate(15);
+    }
+  }
 
   function handleDragEnd(e: DragEndEvent) {
     const { active, over } = e;
@@ -183,7 +194,12 @@ export function GalleryField({
         {label}
       </label>
 
-      <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd}>
+      <DndContext
+        sensors={sensors}
+        collisionDetection={closestCenter}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+      >
         <SortableContext items={value.map((i) => i.id)} strategy={rectSortingStrategy}>
           <div className="grid grid-cols-3 gap-2">
             {value.map((img, idx) => (

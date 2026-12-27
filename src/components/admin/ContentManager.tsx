@@ -1,7 +1,7 @@
 "use client";
 
 import { MutationCache, QueryCache, QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { SECTIONS, type SectionId } from "@/components/portfolio/sections";
 import { Button } from "@/components/ui/Button";
 import { NavLink } from "@/components/ui/NavLink";
@@ -34,22 +34,34 @@ function writeViewToUrl(view: AdminView) {
   window.history.replaceState({}, "", url.toString());
 }
 
-/** Section yang sedang terlihat → state Active di sidebar / tab. */
+/** Section yang sedang terlihat (scroll spy) → state Active di sidebar / tab. */
 function useActiveSection() {
   const [active, setActive] = useState<SectionId>("home");
   useEffect(() => {
-    const els = SECTIONS.map((id) => document.getElementById(`admin-${id}`)).filter(
-      (el): el is HTMLElement => el !== null,
-    );
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((e) => e.isIntersecting);
-        if (visible.length > 0) setActive(visible[0].target.id.replace("admin-", "") as SectionId);
-      },
-      { rootMargin: "-25% 0px -70% 0px" },
-    );
-    els.forEach((el) => observer.observe(el));
-    return () => observer.disconnect();
+    let frame = 0;
+    function update() {
+      frame = 0;
+      const line = window.innerHeight * 0.35;
+      const atBottom =
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      let current: SectionId = SECTIONS[0];
+      for (const id of SECTIONS) {
+        const el = document.getElementById(`admin-${id}`);
+        if (el && el.getBoundingClientRect().top <= line) current = id;
+      }
+      setActive(atBottom ? SECTIONS[SECTIONS.length - 1] : current);
+    }
+    function onScroll() {
+      if (!frame) frame = requestAnimationFrame(update);
+    }
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(frame);
+    };
   }, []);
   return active;
 }
@@ -119,11 +131,31 @@ function ViewSwitcher({
 
 function ContentView() {
   const active = useActiveSection();
+  const tabsContainerRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const container = tabsContainerRef.current;
+    if (!container) return;
+    const link = container.querySelector<HTMLElement>(`a[href="#admin-${active}"]`);
+    if (!link) return;
+    const containerRect = container.getBoundingClientRect();
+    const linkRect = link.getBoundingClientRect();
+    const targetLeft =
+      container.scrollLeft + (linkRect.left - containerRect.left) - (containerRect.width - linkRect.width) / 2;
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    container.scrollTo({
+      left: Math.max(0, targetLeft),
+      behavior: reduceMotion ? "auto" : "smooth",
+    });
+  }, [active]);
 
   return (
     <>
       {/* Tablet & mobile: Section Tabs geser */}
-      <div className="sticky top-[129px] z-20 overflow-x-auto border-b border-subtle bg-page px-4 py-2 [scrollbar-width:none] tablet:top-[71px] tablet:z-30 desktop:hidden [&::-webkit-scrollbar]:hidden">
+      <div
+        ref={tabsContainerRef}
+        className="sticky top-[129px] z-20 overflow-x-auto border-b border-subtle bg-page px-4 py-2 [scrollbar-width:none] tablet:top-[71px] tablet:z-30 desktop:hidden [&::-webkit-scrollbar]:hidden"
+      >
         <SectionNav active={active} variant="tabs" />
       </div>
       <div className="flex flex-1">

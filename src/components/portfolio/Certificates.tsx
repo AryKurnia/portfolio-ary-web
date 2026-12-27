@@ -142,7 +142,11 @@ function CertificateViewer({ certificate: c, onClose }: { certificate: PublicCer
   const isOpen = phase === "open";
   const pdfSrc = file.url.startsWith("/") ? file.url : `/certificates/${c.id}/file`;
   return createPortal(
-    <div className="tone-dark fixed inset-0 z-[60] flex items-center justify-center p-4 tablet:p-10">
+    <div
+      className={`tone-dark fixed inset-0 z-[60] flex items-center justify-center p-4 tablet:p-10 ${
+        phase === "closing" ? "pointer-events-none" : ""
+      }`}
+    >
       <div
         className={`absolute inset-0 bg-black/85 transition-opacity duration-[240ms] ease-out will-change-[opacity] ${
           isOpen ? "opacity-100" : "opacity-0"
