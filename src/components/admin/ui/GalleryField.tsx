@@ -18,7 +18,7 @@ import {
   useSortable,
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { useId, useRef, useState } from "react";
+import { useId, useMemo, useRef, useState } from "react";
 import { CloseIcon, PlusIcon } from "@/components/icons";
 import { Spinner } from "@/components/ui/Button";
 import { api, type UploadedImage } from "@/lib/api/admin-resources";
@@ -62,12 +62,16 @@ function SortableTile({
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: image.id,
     disabled,
+    animateLayoutChanges: () => false,
   });
 
   return (
     <div
       ref={setNodeRef}
-      style={{ transform: CSS.Transform.toString(transform), transition }}
+      style={{
+        transform: CSS.Transform.toString(transform),
+        transition: isDragging ? undefined : transition,
+      }}
       onContextMenu={(e) => e.preventDefault()}
       {...attributes}
       {...listeners}
@@ -129,6 +133,8 @@ export function GalleryField({
   const [uploading, setUploading] = useState(false);
   const [localError, setLocalError] = useState<string | null>(null);
   const shownError = localError ?? error;
+
+  const itemIds = useMemo(() => value.map((i) => i.id), [value]);
 
   const sensors = useSensors(
     useSensor(MouseSensor, { activationConstraint: { delay: 180, tolerance: 6 } }),
@@ -200,7 +206,7 @@ export function GalleryField({
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
       >
-        <SortableContext items={value.map((i) => i.id)} strategy={rectSortingStrategy}>
+        <SortableContext items={itemIds} strategy={rectSortingStrategy}>
           <div className="grid grid-cols-3 gap-2">
             {value.map((img, idx) => (
               <SortableTile
